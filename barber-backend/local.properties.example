@@ -1,0 +1,6 @@
+# Copie para "local.properties" (mesma pasta) e preencha.
+# Este arquivo é só do seu PC e NÃO vai para o GitHub.
+
+# Login do super admin (você, dono do SaaS). Senha com 12+ caracteres.
+app.superadmin.email=voce@exemplo.com
+app.superadmin.password=troque-por-uma-senha-longa

@@ -35,11 +35,11 @@ export default function ConfiguracoesPage() {
       <aside className={styles.sidebar}>
         <h1 className={styles.logo}>Painel<br />Administrador</h1>
         <nav className={styles.nav}>
-          <NavItem to="/SchedulingAdmin" icon={LayoutDashboard} label="Dashboard" />
-          <NavItem to="/FuncionariosAdmin" icon={UserRound} label="Funcionários" />
-          <NavItem to="/ClientesAdmin" icon={Users} label="Clientes" />
-          <NavItem to="/ProdutosAdmin" icon={Package} label="Produtos" />
-          <NavItem to="/ConfigAdmin" icon={Settings} label="Configurações" active  />
+          <NavItem to="../agenda" icon={LayoutDashboard} label="Dashboard" />
+          <NavItem to="../funcionarios" icon={UserRound} label="Funcionários" />
+          <NavItem to="../clientes" icon={Users} label="Clientes" />
+          <NavItem to="../produtos" icon={Package} label="Produtos" />
+          <NavItem to="../configuracoes" icon={Settings} label="Configurações" active  />
         </nav>
       </aside>
 

@@ -275,22 +275,22 @@ const App = () => {
             Dashboard
           </a>
 
-          <Link to="/FuncionariosAdmin"> 
+          <Link to="../funcionarios"> 
             <UserRound size={18} />
             Funcionários
           </Link>
 
-          <Link to="/ClientesAdmin">
+          <Link to="../clientes">
             <Users size={18} />
             Clientes
           </Link>
 
-          <Link to="/ProdutosAdmin">
+          <Link to="../produtos">
             <Package size={18} /> 
             Produtos
           </Link>
 
-          <Link to="/ConfigAdmin">
+          <Link to="../configuracoes">
             <Settings size={18} />
             Configurações
           </Link>

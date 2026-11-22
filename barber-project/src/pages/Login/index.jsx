@@ -1,5 +1,8 @@
 import { useState } from "react";
-import axios from "axios";
+import { Link, useLocation, useNavigate } from "react-router-dom";
+import api, { mensagemDeErro } from "../../services/api";
+import { paginaInicial, salvarSessao } from "../../services/auth";
+import { useBarbearia } from "../../components/BarbeariaLayout";
 import styles from "./login.module.css";
 
 import { FontAwesomeIcon } from "@fortawesome/react-fontawesome";
@@ -12,6 +15,11 @@ import {
 } from "@fortawesome/free-solid-svg-icons";
 
 export default function Login() {
+  // Barbearia vem do endereço (/:slug/login). O backend usa isso para achar a conta certa.
+  const barbearia = useBarbearia();
+  const navigate = useNavigate();
+  const location = useLocation();
+
   // ===== Estados do Cadastro =====
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -86,9 +94,16 @@ export default function Login() {
       return;
     }
 
+    if (password.length < 8) {
+      setRegisterError("A senha precisa ter pelo menos 8 caracteres.");
+      return;
+    }
+
+    setRegisterError("");
+
     try {
-      const res = await axios.post(
-        "http://localhost:8080/api/auth/register",
+      const res = await api.post(
+        `/auth/${barbearia.slug}/register`,
         {
           name,
           email,
@@ -108,9 +123,7 @@ export default function Login() {
       setPhone("");
       setPassword("");
     } catch (err) {
-      setRegisterError(
-        err.response?.data?.error || "Erro no cadastro!"
-      );
+      setRegisterError(mensagemDeErro(err, "Erro no cadastro!"));
     }
   };
 
@@ -122,26 +135,21 @@ export default function Login() {
     }
 
     try {
-      const res = await axios.post(
-        "http://localhost:8080/api/auth/login",
+      const res = await api.post(
+        `/auth/${barbearia.slug}/login`,
         {
           login: loginInput,
           password: loginPassword,
         }
       );
 
-      localStorage.setItem("token", res.data.token);
+      salvarSessao(res.data);
 
-      localStorage.setItem(
-        "user",
-        JSON.stringify(res.data.user)
-      );
-
-      window.location.href = "/";
+      // Volta para a página que a pessoa tentou abrir, ou vai para a inicial do papel dela.
+      const destino = location.state?.voltarPara || paginaInicial(res.data.user);
+      navigate(destino, { replace: true });
     } catch (err) {
-      setLoginError(
-        err.response?.data?.error || "Erro no login!"
-      );
+      setLoginError(mensagemDeErro(err, "Erro no login!"));
     }
   };
 
@@ -361,6 +369,13 @@ export default function Login() {
                 {loginError}
               </p>
             )}
+
+            <Link
+              to={`/${barbearia.slug}/esqueci-senha`}
+              className={styles["forgot-link"]}
+            >
+              Esqueci minha senha
+            </Link>
 
             <button
               className={`${styles.btn} ${styles["btn-two"]}`}

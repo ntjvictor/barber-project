@@ -1,67 +1,62 @@
 package com.barber.backend.controller;
 
-import com.barber.backend.dto.LoginRequest;
-import com.barber.backend.entity.User;
-import com.barber.backend.repository.UserRepository;
-import com.barber.backend.security.JwtService;
-import org.springframework.http.ResponseEntity;
-import org.springframework.security.crypto.password.PasswordEncoder;
+import com.barber.backend.dto.*;
+import com.barber.backend.entity.Barbearia;
+import com.barber.backend.service.AuthService;
+import com.barber.backend.service.BarbeariaService;
+import com.barber.backend.service.PasswordResetService;
+import com.barber.backend.tenant.TenantContext;
+import jakarta.validation.Valid;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.Map;
-
+/**
+ * Login, cadastro e senha dos usuários de UMA barbearia.
+ * A barbearia vem do endereço: /api/auth/{slug}/login  (ex.: /api/auth/barberclube/login)
+ */
 @RestController
-@RequestMapping("/api/auth")
-@CrossOrigin(origins = "http://localhost:5173")
+@RequestMapping("/api/auth/{slug}")
 public class AuthController {
 
-    private final UserRepository userRepository;
-    private final PasswordEncoder passwordEncoder;
-    private final JwtService jwtService;
+    private final BarbeariaService barbeariaService;
+    private final AuthService authService;
+    private final PasswordResetService passwordResetService;
 
-    public AuthController(UserRepository userRepository,
-                          PasswordEncoder passwordEncoder,
-                          JwtService jwtService) {
-        this.userRepository = userRepository;
-        this.passwordEncoder = passwordEncoder;
-        this.jwtService = jwtService;
+    public AuthController(BarbeariaService barbeariaService,
+                          AuthService authService,
+                          PasswordResetService passwordResetService) {
+        this.barbeariaService = barbeariaService;
+        this.authService = authService;
+        this.passwordResetService = passwordResetService;
     }
 
     @PostMapping("/register")
-    public ResponseEntity<?> register(@RequestBody User user) {
-
-        String cpfLimpo = user.getCpf().replaceAll("\\D", "");
-        user.setCpf(cpfLimpo);
-
-        user.setPassword(passwordEncoder.encode(user.getPassword()));
-
-        userRepository.save(user);
-
-        return ResponseEntity.ok(
-                Map.of("message", "Usuário cadastrado com sucesso")
-        );
+    @ResponseStatus(HttpStatus.CREATED)
+    public MensagemResponse register(@PathVariable String slug, @Valid @RequestBody RegisterRequest req) {
+        Barbearia b = barbeariaService.buscarAtiva(slug);
+        TenantContext.executarComo(b.getId(), () -> authService.registrarCliente(b, req));
+        return new MensagemResponse("Cadastro feito! Agora é só entrar.");
     }
 
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody LoginRequest request) {
+    public LoginResponse login(@PathVariable String slug, @Valid @RequestBody LoginRequest req) {
+        Barbearia b = barbeariaService.buscarAtiva(slug);
+        return TenantContext.executarComo(b.getId(), () -> authService.login(b, req));
+    }
 
-        String loginCpf = request.getLogin().replaceAll("\\D", "");
+    @PostMapping("/forgot-password")
+    public MensagemResponse forgotPassword(@PathVariable String slug, @Valid @RequestBody ForgotPasswordRequest req) {
+        Barbearia b = barbeariaService.buscarAtiva(slug);
+        TenantContext.executarComo(b.getId(), () -> passwordResetService.solicitar(b, req.email()));
+        // Mesma resposta exista ou não o e-mail: não revela quem tem conta.
+        return new MensagemResponse(
+                "Se este e-mail estiver cadastrado, você vai receber um link para criar uma nova senha.");
+    }
 
-        User user = userRepository
-                .findByEmailOrCpf(request.getLogin(), loginCpf)
-                .orElseThrow(() -> new RuntimeException("Usuário não encontrado"));
-
-        if (!passwordEncoder.matches(request.getPassword(), user.getPassword())) {
-            return ResponseEntity
-                    .status(401)
-                    .body(Map.of("error", "Senha inválida"));
-        }
-
-        String token = jwtService.generateToken(user.getEmail());
-
-        return ResponseEntity.ok(Map.of(
-                "token", token,
-                "user", user
-        ));
+    @PostMapping("/reset-password")
+    public MensagemResponse resetPassword(@PathVariable String slug, @Valid @RequestBody ResetPasswordRequest req) {
+        Barbearia b = barbeariaService.buscarAtiva(slug);
+        TenantContext.executarComo(b.getId(), () -> passwordResetService.redefinir(b, req.token(), req.password()));
+        return new MensagemResponse("Senha alterada! Você já pode entrar.");
     }
 }

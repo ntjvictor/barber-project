@@ -1,0 +1,36 @@
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.label {
+  font-size: var(--text-xs);
+  font-weight: 500;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-gray-700);
+}
+
+/* Estilo "linha": só a borda de baixo, mais elegante que caixas */
+.control {
+  width: 100%;
+  padding: 10px 0;
+  border: 0;
+  border-bottom: var(--border);
+  border-radius: 0;
+  background: transparent;
+  font-family: var(--font-body);
+  font-size: var(--text-base);
+  color: var(--color-text);
+  transition: border-color var(--duration) var(--ease);
+}
+
+.control::placeholder { color: var(--color-gray-300); }
+.control:focus { outline: none; border-bottom-color: var(--color-black); }
+
+textarea.control { resize: vertical; min-height: 96px; }
+
+.invalid { border-bottom-color: var(--color-danger); }
+.error { font-size: var(--text-sm); color: var(--color-danger); }
+.hint { font-size: var(--text-sm); color: var(--color-text-muted); }

@@ -312,3 +312,15 @@
   margin-bottom: 10px;
   font-family: sans-bold;
 }
+
+.forgot-link {
+  font-size: 0.85rem;
+  color: inherit;
+  opacity: 0.7;
+  text-underline-offset: 3px;
+  margin: 4px 0 8px;
+}
+
+.forgot-link:hover {
+  opacity: 1;
+}

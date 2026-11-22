@@ -16,11 +16,11 @@ export default function ClientesPage() {
       <aside className={styles.sidebar}>
         <h1 className={styles.logo}>Painel<br />Administrador</h1>
         <nav className={styles.nav}>
-          <NavLink to="/SchedulingAdmin" icon={LayoutDashboard} label="Dashboard" />
-          <NavLink to="/FuncionariosAdmin" icon={UserRound} label="Funcionários" />
-          <NavLink to="/ClientesAdmin" icon={Users} label="Clientes" active />
-          <NavLink to="/ProdutosAdmin" icon={Package} label="Produtos" />
-          <NavLink to="/ConfigAdmin" icon={Settings} label="Configurações" />
+          <NavLink to="../agenda" icon={LayoutDashboard} label="Dashboard" />
+          <NavLink to="../funcionarios" icon={UserRound} label="Funcionários" />
+          <NavLink to="../clientes" icon={Users} label="Clientes" active />
+          <NavLink to="../produtos" icon={Package} label="Produtos" />
+          <NavLink to="../configuracoes" icon={Settings} label="Configurações" />
           
         </nav>
       </aside>

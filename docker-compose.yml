@@ -1,0 +1,17 @@
+# Sobe o PostgreSQL local com: docker compose up -d
+services:
+  postgres:
+    image: postgres:16
+    container_name: barber-postgres
+    environment:
+      POSTGRES_DB: barber
+      POSTGRES_USER: barber
+      POSTGRES_PASSWORD: barber
+    ports:
+      - "5432:5432"
+    volumes:
+      - barber-pgdata:/var/lib/postgresql/data
+    restart: unless-stopped
+
+volumes:
+  barber-pgdata:

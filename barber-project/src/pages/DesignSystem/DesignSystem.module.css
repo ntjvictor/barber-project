@@ -1,0 +1,60 @@
+.page { background: var(--color-white); }
+
+/* Hero */
+.hero {
+  background: var(--color-black);
+  color: var(--color-white);
+  padding: var(--space-32) 0 var(--space-24);
+}
+.heroEyebrow { color: var(--color-gray-300); }
+.heroTitle {
+  font-size: clamp(3rem, 8vw, var(--text-4xl));
+  margin: var(--space-6) 0 var(--space-12);
+}
+.heroTitle em { font-style: italic; color: var(--color-gray-300); }
+.heroActions { display: flex; gap: var(--space-8); align-items: center; flex-wrap: wrap; }
+.invert { background: var(--color-white); color: var(--color-black); border-color: var(--color-white); }
+.invert:hover { background: var(--color-gray-100); border-color: var(--color-gray-100); }
+.ghostLight { color: var(--color-white); }
+.ghostLight:hover { color: var(--color-gray-300); }
+
+/* Seções */
+.content { padding-bottom: var(--space-24); }
+.section {
+  display: grid;
+  grid-template-columns: 240px 1fr;
+  gap: var(--space-12);
+  padding: var(--space-16) 0;
+  border-bottom: var(--border);
+}
+.sectionHeader h2 { font-size: var(--text-2xl); margin-top: var(--space-2); }
+.sectionBody { display: flex; flex-direction: column; gap: var(--space-6); }
+
+.row { display: flex; gap: var(--space-4); flex-wrap: wrap; align-items: center; }
+.form { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-8) var(--space-12); max-width: 720px; }
+
+.swatches { display: grid; grid-template-columns: repeat(6, 1fr); gap: var(--space-4); }
+.swatch { display: flex; flex-direction: column; gap: var(--space-2); }
+.swatchColor { aspect-ratio: 1; border: var(--border); }
+
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--space-8); }
+
+.table { width: 100%; border-collapse: collapse; font-size: var(--text-sm); }
+.table th {
+  text-align: left;
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  padding: 0 0 var(--space-3);
+  border-bottom: var(--border);
+}
+.table td { padding: var(--space-4) 0; border-bottom: 1px solid var(--color-gray-100); }
+.table tr:last-child td { border-bottom: 0; }
+
+@media (max-width: 800px) {
+  .section { grid-template-columns: 1fr; gap: var(--space-6); }
+  .form, .stats { grid-template-columns: 1fr; }
+  .swatches { grid-template-columns: repeat(3, 1fr); }
+}

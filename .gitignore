@@ -7,3 +7,5 @@ target/
 *.log
 .env
 .env.*
+# Configurações locais do backend (senhas do seu PC)
+local.properties

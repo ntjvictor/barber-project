@@ -1,24 +1,10 @@
 package com.barber.backend.dto;
 
-public class LoginRequest {
+import jakarta.validation.constraints.NotBlank;
 
-    private String login; // email OU cpf
-    private String password;
-
-    public String getLogin() {
-        return login;
-    }
-
-    public void setLogin(String login) {
-        this.login = login;
-    }
-
-    public String getPassword() {
-        return password;
-    }
-
-    public void setPassword(String password) {
-        this.password = password;
-    }
+/** @param login e-mail OU CPF (com ou sem pontuação) */
+public record LoginRequest(
+        @NotBlank(message = "Informe o e-mail ou CPF.") String login,
+        @NotBlank(message = "Informe a senha.") String password
+) {
 }
-

@@ -1,0 +1,20 @@
+.panel {
+  border: var(--border);
+  border-radius: var(--radius);
+  background: var(--color-white);
+}
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-6);
+  border-bottom: var(--border);
+}
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 500;
+}
+.body { padding: var(--space-6); }

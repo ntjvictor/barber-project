@@ -16,7 +16,7 @@ function Home() {
         </a>
 
         <nav id="buttonlogin">
-          <Link className={styles.buttonlogin} to="/login">
+          <Link className={styles.buttonlogin} to="login">
             LOGIN
           </Link>
         </nav>
