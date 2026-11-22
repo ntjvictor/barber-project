@@ -1,0 +1,314 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+@font-face {
+    font-family: sans-light;
+    src: url("../../fonts/OpenSans-Light.woff2") format("woff2");
+}
+
+@font-face {
+    font-family: sans-bold;
+    src: url("../../fonts/OpenSans-Bold.woff2") format("woff2");
+}
+
+.container {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    background-color: rgb(202, 202, 202);
+}
+
+.content {
+    border-radius: 20px;
+    background-color: white;
+    width: 80%;
+    height: 60%;
+    justify-content: space-between;
+    align-items: center;
+    position: relative;
+}
+
+.content::before {
+    content: "";
+    position: absolute;
+    background-color: #0289b3;
+    width: 40%;
+    height: 100%;
+    border-top-left-radius: 20px;
+    border-bottom-left-radius: 20px;
+}
+
+.title {
+    font-size: 28px;
+    font-weight: bold;
+    text-transform: capitalize;
+    font-family: sans-bold;
+}
+
+.title-primary {
+    color: #fff;
+}
+
+.title-two {
+    color: #0289b3;
+}
+
+.description {
+    font-size: 14px;
+    font-weight: lighter;
+    font-family: sans-light;
+    line-height: 30px;
+}
+
+.description-primary {
+    color: #fff;
+}
+
+.description-two {
+    color: rgb(54, 54, 54);
+}
+
+.btn {
+    border-radius: 20px;
+    text-transform: uppercase;
+    font-family: sans-bold;
+    font-size: 14px;
+    padding: 10px 50px;
+    width: 55%;
+    align-self: center;
+    margin-top: 10px;
+}
+ .btn-two {
+    border: 1.5px solid #0289b3;
+    background-color: #0289b3;
+    color: #fff;
+    margin-top: 25px;
+    transition: background-color 0.5s ease;
+ }
+.btn-primary {
+    color: #fff;
+    background-color: transparent;
+    border: 1.5px solid #fff;
+    transition: background-color 0.5s ease;
+}
+
+.btn-primary:hover {
+    color: #0289b3;
+    background-color: #fff;
+}
+
+.btn-two:hover {
+    background-color: transparent;
+    color: #0289b3;
+    border: 1.5px solid #0289b3;
+}
+
+.cadastro {
+    display: flex;
+}
+
+.cadastro .column-two {
+    z-index: 2;
+}
+
+.column-one {
+    display: flex;
+    flex-direction: column;
+    text-align: center;
+    width: 40%;
+    z-index: 1;
+}
+
+.column-two {
+    width: 60%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+}
+
+.form {
+    display: flex;
+    flex-direction: column;
+    width: 55%;
+    margin-top: 15px;
+}
+
+.form input {
+    height: 40px;
+    border: none;
+    background-color: rgb(230, 230, 230);
+    width: 100%;
+}
+
+.label-input {
+    background-color: rgb(230, 230, 230);
+    display: flex;
+    align-items: center;
+    margin: 4px;
+}
+
+.icon-modify {
+    padding: 0 20px;
+}
+.login {
+    position: absolute;
+    display: flex;
+}
+
+.login .column-one {
+    order: 2;
+    z-index: -1;
+
+}
+
+.login .column-two {
+    order: 1;
+    z-index: -1;
+
+}
+
+.form a {
+    text-align: center;
+    color: rgb(54, 54, 54);
+    margin-top: 15px;
+    font-family: sans-light;
+    font-size: 14px;
+}
+
+.entrar-js .cadastro .column-one, 
+.entrar-js .cadastro .column-two {
+    z-index: -1;
+}
+
+.entrar-js .login .column-one {
+    z-index: 3;
+} 
+.entrar-js .login .column-two {
+    z-index: 1;
+}
+
+.entrar-js .content::before {
+    left: 60%;
+    border-top-left-radius: 0px;
+    border-bottom-left-radius: 0px;
+    border-top-right-radius: 20px;
+    border-bottom-right-radius: 20px;
+    animation: slidein 2s;
+    z-index: 2;
+}
+
+.cadastrar-js .cadastro .column-one{
+    z-index: 3;
+} 
+.cadastrar-js .cadastro .column-two {
+    z-index: 1;
+}
+
+.cadastrar-js .login .column-one, 
+.cadastrar-js .login .column-two {
+    z-index: -1;
+}
+
+.cadastrar-js .content::before {
+    left: 0%;
+    animation: slideout 2s;
+    z-index: 2;
+}
+
+/*ANIMAÇÃO CONTEUDO DESLOCAMENTO*/
+.entrar-js .cadastro .column-two{
+    z-index: -1;
+    position: relative;
+    animation: deslocamento-right 2s;
+}
+
+.cadastrar-js .login .column-two{
+    z-index: -1;
+    position: relative;
+    animation: deslocamento-left 2s;
+}
+
+@keyframes deslocamento-right {
+    from {
+        left: 0px;
+        z-index: 12;
+        opacity: 1;
+    }
+
+    30% {
+        opacity: 0;
+    }
+
+    to{
+        left: -220px;
+        z-index: -1;
+        opacity: 0;
+    }
+}
+
+@keyframes deslocamento-left {
+    from {
+        left: 0px;
+        z-index: 12;
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0;
+    }
+
+    to{
+        left: 220px;
+        z-index: -1;
+        opacity: 0;
+    }
+}
+
+/*ANIMAÇÃO CONTENT::BEFORE*/
+@keyframes slidein {
+    from {
+        left: 0%;
+        width: 40%;
+    }
+
+    25% {
+        width: 50%;
+    }
+
+    50% {
+        width: 50%;
+    }
+
+    to {
+        left: 60%;
+        width: 40%;
+
+    }
+}
+
+@keyframes slideout {
+    from {
+        left: 60%;
+        width: 40%;
+    }
+
+    50%{
+        width: 50%;
+    }
+
+    to {
+        left: 0%;
+        width: 40%;
+    }
+}
+
+.error-text {
+  color: #ff4d4d;
+  font-size: 14px;
+  margin-bottom: 10px;
+  font-family: sans-bold;
+}
