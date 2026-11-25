@@ -10,4 +10,6 @@ public interface BarbeariaRepository extends JpaRepository<Barbearia, Long> {
     Optional<Barbearia> findBySlug(String slug);
 
     boolean existsBySlug(String slug);
+
+    java.util.List<Barbearia> findByAtivaTrue();
 }

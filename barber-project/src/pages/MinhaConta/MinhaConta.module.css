@@ -1,0 +1,297 @@
+.section {
+  max-width: 880px;
+  margin-bottom: var(--space-16);
+}
+
+.head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6);
+  padding-bottom: var(--space-4);
+  border-bottom: var(--border-strong);
+}
+
+.title {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 500;
+}
+
+.muted {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.small {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.error {
+  color: var(--color-danger);
+  font-size: var(--text-sm);
+}
+
+.emptyLine {
+  margin: 0;
+  padding: var(--space-8) 0;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-style: italic;
+  border-bottom: var(--border);
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.item {
+  display: grid;
+  grid-template-columns: 72px 1fr auto;
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-6) 0;
+  border-bottom: var(--border);
+}
+
+.date {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: var(--space-2) 0;
+  border: var(--border-strong);
+}
+
+.dateDay {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  line-height: 1;
+}
+
+.dateMonth {
+  font-size: 11px;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.infoTitle {
+  font-weight: 600;
+  text-transform: capitalize;
+}
+
+.actions {
+  display: flex;
+  gap: var(--space-6);
+}
+
+.action {
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-gray-500);
+  text-decoration: none;
+}
+
+.action:hover {
+  color: var(--color-black);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.history {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.history li {
+  display: grid;
+  grid-template-columns: 180px 1fr 100px 110px;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-4) 0;
+  border-bottom: var(--border);
+  font-size: var(--text-sm);
+}
+
+.num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+@media (max-width: 700px) {
+  .item {
+    grid-template-columns: 64px 1fr;
+  }
+
+  .actions {
+    grid-column: 2;
+  }
+
+  .history li {
+    grid-template-columns: 1fr auto;
+  }
+}
+
+.credit {
+  display: grid;
+  grid-template-columns: 220px 1fr;
+  gap: var(--space-12);
+  max-width: 880px;
+  padding: var(--space-8) 0;
+  margin-bottom: var(--space-12);
+  border-top: var(--border-strong);
+  border-bottom: var(--border);
+}
+
+.creditValue {
+  margin: var(--space-2) 0;
+  font-family: var(--font-display);
+  font-size: var(--text-3xl);
+  line-height: 1;
+}
+
+.creditList {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.creditList li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-2) 0;
+  border-bottom: var(--border);
+  font-size: var(--text-sm);
+}
+
+.choice {
+  max-width: 880px;
+  padding: var(--space-8);
+  margin-bottom: var(--space-12);
+  border: var(--border-strong);
+  background: var(--color-white);
+}
+
+.choiceTitle {
+  margin: 0 0 var(--space-6);
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+}
+
+.choiceActions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-4);
+}
+
+.pending {
+  font-size: var(--text-sm);
+  font-weight: 600;
+}
+
+.pending a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+.planRow {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6);
+  padding: var(--space-6) 0;
+  border-bottom: var(--border);
+}
+
+/* Botões "Assinar com Pix" / "Assinar com cartão" */
+.planPay {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: var(--space-3);
+}
+
+@media (max-width: 700px) {
+  .planRow {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+
+  .planPay {
+    justify-content: flex-start;
+  }
+}
+
+/* Celular pequeno: título e botão ("Novo agendamento") um embaixo do outro, sem passar da tela */
+@media (max-width: 420px) {
+  .head {
+    flex-wrap: wrap;
+    gap: var(--space-3);
+  }
+
+  .head > * {
+    max-width: 100%;
+  }
+
+  .head a,
+  .head button {
+    white-space: normal;
+  }
+}
+
+/* ---------- Seus dados (LGPD) ---------- */
+.dados {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  padding: var(--space-6) 0;
+}
+
+.dados a {
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+.dadosAcoes {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-6);
+}
+
+.excluirLink {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+  cursor: pointer;
+}
+
+.excluirLink:hover {
+  color: var(--color-danger);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.excluirForm {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 460px;
+}

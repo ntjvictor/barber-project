@@ -1,7 +1,9 @@
 package com.barber.backend.service;
 
 import com.barber.backend.entity.Barbearia;
+import com.barber.backend.entity.Papel;
 import com.barber.backend.entity.PasswordResetToken;
+import com.barber.backend.entity.User;
 import com.barber.backend.exception.ApiException;
 import com.barber.backend.repository.PasswordResetTokenRepository;
 import com.barber.backend.repository.UserRepository;
@@ -25,8 +27,7 @@ import java.util.Optional;
 /**
  * "Esqueci minha senha".
  *
- * ⚠️ TEMPORÁRIO (Fase 1): ainda não enviamos e-mail. O link aparece no LOG do backend.
- * Na Fase 3 isto será trocado pelo envio de e-mail de verdade.
+ * O link vai por e-mail (EmailService). Sem SMTP configurado, aparece só no log do backend.
  */
 @Service
 public class PasswordResetService {
@@ -39,8 +40,10 @@ public class PasswordResetService {
     private final PasswordEncoder passwordEncoder;
     private final String frontendUrl;
     private final Duration validade;
+    private final EmailService emailService;
 
-    public PasswordResetService(UserRepository userRepository,
+    public PasswordResetService(EmailService emailService,
+                                UserRepository userRepository,
                                 PasswordResetTokenRepository tokenRepository,
                                 PasswordEncoder passwordEncoder,
                                 @Value("${app.frontend-url}") String frontendUrl,
@@ -50,6 +53,7 @@ public class PasswordResetService {
         this.passwordEncoder = passwordEncoder;
         this.frontendUrl = frontendUrl.replaceAll("/+$", "");
         this.validade = Duration.ofMinutes(minutos);
+        this.emailService = emailService;
     }
 
     /**
@@ -60,20 +64,36 @@ public class PasswordResetService {
     public Optional<String> solicitar(Barbearia barbearia, String email) {
         AuthService.exigirBarbeariaAtual(barbearia);
 
-        return userRepository.findByEmail(Normalizar.email(email)).map(user -> {
-            String codigo = gerarCodigo();
-
-            PasswordResetToken t = new PasswordResetToken();
-            t.setBarbeariaId(barbearia.getId());
-            t.setUserId(user.getId());
-            t.setTokenHash(sha256(codigo));
-            t.setExpiraEm(Instant.now().plus(validade));
-            tokenRepository.save(t);
-
-            String link = frontendUrl + "/" + barbearia.getSlug() + "/redefinir-senha?token=" + codigo;
-            log.warn("[E-MAIL AINDA NÃO CONFIGURADO] Link de nova senha para {}: {}", user.getEmail(), link);
+        // Barbeiro não troca a própria senha: quem define é o dono, pelo painel.
+        return userRepository.findByEmail(Normalizar.email(email))
+                .filter(user -> user.getPapel() != Papel.BARBEIRO && user.isAtivo())
+                .map(user -> {
+            String codigo = criarCodigo(barbearia, user);
+            emailService.enviarRecuperacaoSenha(user.getEmail(), user.getName(), barbearia.getNome(),
+                    link(barbearia, codigo), validade.toMinutes());
             return codigo;
         });
+    }
+
+    /** Cria um código de nova senha para esta pessoa (guardado só como hash). */
+    @Transactional
+    public String criarCodigo(Barbearia barbearia, User user) {
+        String codigo = gerarCodigo();
+        PasswordResetToken t = new PasswordResetToken();
+        t.setBarbeariaId(barbearia.getId());
+        t.setUserId(user.getId());
+        t.setTokenHash(sha256(codigo));
+        t.setExpiraEm(Instant.now().plus(validade));
+        tokenRepository.save(t);
+        return codigo;
+    }
+
+    public String link(Barbearia barbearia, String codigo) {
+        return frontendUrl + "/" + barbearia.getSlug() + "/redefinir-senha?token=" + codigo;
+    }
+
+    public long validadeMinutos() {
+        return validade.toMinutes();
     }
 
     @Transactional
@@ -88,7 +108,7 @@ public class PasswordResetService {
         }
 
         var user = userRepository.findById(t.getUserId()).orElseThrow(() -> invalido);
-        user.setPassword(passwordEncoder.encode(novaSenha));
+        user.trocarSenha(passwordEncoder.encode(novaSenha));
         t.setUsadoEm(Instant.now());
     }
 

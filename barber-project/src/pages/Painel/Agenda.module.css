@@ -1,0 +1,210 @@
+.nav {
+  display: flex;
+  gap: var(--space-6);
+}
+
+.toolbar {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--space-8);
+  margin-bottom: var(--space-8);
+}
+
+.totals {
+  display: flex;
+  gap: var(--space-8);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.totals strong {
+  margin-left: 4px;
+  color: var(--color-text);
+  font-variant-numeric: tabular-nums;
+}
+
+.filters {
+  display: flex;
+  gap: var(--space-6);
+  min-width: 360px;
+}
+
+.filters > * {
+  flex: 1;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: var(--border-strong);
+}
+
+.item {
+  display: grid;
+  grid-template-columns: 96px 1fr auto auto;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-6) 0;
+  border-bottom: var(--border);
+}
+
+.cancelled {
+  opacity: 0.5;
+}
+
+.cancelled .client {
+  text-decoration: line-through;
+}
+
+.time {
+  display: flex;
+  flex-direction: column;
+}
+
+.timeStart {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+}
+
+.timeEnd {
+  margin-top: 4px;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.who {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.client {
+  font-weight: 600;
+}
+
+.detail {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.phone {
+  font-size: var(--text-xs);
+  color: var(--color-gray-700);
+  text-underline-offset: 3px;
+}
+
+.badges {
+  display: flex;
+  gap: var(--space-2);
+}
+
+.actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: var(--space-6);
+  min-width: 420px;
+}
+
+@media (max-width: 1100px) {
+  .item {
+    grid-template-columns: 80px 1fr;
+    gap: var(--space-4);
+  }
+
+  .badges,
+  .actions {
+    grid-column: 2;
+    justify-content: flex-start;
+    min-width: 0;
+  }
+
+  .toolbar {
+    flex-direction: column;
+    align-items: flex-start;
+  }
+}
+
+/* Botão do WhatsApp: abre o app com a mensagem pronta */
+.whats {
+  padding: 8px 14px;
+  border: var(--border-strong);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-black);
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.whats:hover {
+  background: var(--color-black);
+  color: var(--color-white);
+}
+
+.cancelled .whats {
+  opacity: 1;
+}
+
+/* ---------- Celular ---------- */
+@media (max-width: 700px) {
+  .nav {
+    flex-wrap: wrap;
+    gap: var(--space-4);
+  }
+
+  .totals {
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-6);
+  }
+
+  .filters {
+    flex-direction: column;
+    width: 100%;
+    min-width: 0;
+    gap: var(--space-4);
+  }
+
+  .item {
+    grid-template-columns: 64px minmax(0, 1fr);
+  }
+
+  .actions {
+    flex-wrap: wrap;
+    gap: var(--space-4);
+  }
+
+  .whats {
+    white-space: normal;
+  }
+}
+
+/* Celular: o horário fica numa linha só em cima ("15:00 até 15:40") e as informações embaixo,
+   em vez de uma coluna estreita onde o número grande invadia o texto */
+@media (max-width: 700px) {
+  .item {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+
+  .time {
+    flex-direction: row;
+    align-items: baseline;
+    gap: var(--space-3);
+  }
+
+  .timeEnd {
+    margin-top: 0;
+  }
+
+  .badges,
+  .actions {
+    grid-column: 1;
+  }
+}

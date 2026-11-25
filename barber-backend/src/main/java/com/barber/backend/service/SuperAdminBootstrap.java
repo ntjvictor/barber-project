@@ -11,7 +11,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Component;
 
 /**
- * Ao ligar o backend, cria o super admin (você, dono do SaaS) se ele ainda não existir.
+ * Ao ligar o backend, cria o super admin (você, dono do SaaS) se ele ainda não existir,
+ * ou atualiza a senha dele se você trocou no arquivo de configuração.
  * Os dados vêm de app.superadmin.email e app.superadmin.password
  * (no seu PC: arquivo barber-backend/local.properties; em produção: variáveis de ambiente).
  */
@@ -45,7 +46,19 @@ public class SuperAdminBootstrap implements ApplicationRunner {
             log.warn("Super admin NÃO criado: a senha precisa ter pelo menos 12 caracteres.");
             return;
         }
-        if (repository.existsByEmail(email)) {
+        var existente = repository.findByEmail(email);
+        if (existente.isPresent()) {
+            // Trocou a senha no arquivo de configuração? Atualiza ao ligar o backend.
+            // Também serve de saída de emergência: libera o bloqueio e derruba as sessões abertas.
+            SuperAdmin admin = existente.get();
+            if (!passwordEncoder.matches(senha, admin.getPassword())) {
+                admin.setPassword(passwordEncoder.encode(senha));
+                admin.setTentativasFalhas(0);
+                admin.setBloqueadoAte(null);
+                admin.setSessoesValidasDesde(java.time.Instant.now());
+                repository.save(admin);
+                log.warn("Senha do super admin {} TROCADA pela configuração: bloqueio liberado e sessões antigas encerradas.", email);
+            }
             return;
         }
         SuperAdmin admin = new SuperAdmin();

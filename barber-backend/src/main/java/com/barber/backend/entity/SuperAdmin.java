@@ -32,6 +32,17 @@ public class SuperAdmin {
     @Column(nullable = false)
     private String password;
 
+    /** Senhas erradas seguidas (volta a 0 ao entrar certo ou ao terminar um bloqueio). */
+    @org.hibernate.annotations.ColumnDefault("0")
+    @Column(nullable = false)
+    private int tentativasFalhas = 0;
+
+    /** Bloqueado por segurança até este momento (5 senhas erradas seguidas). */
+    private Instant bloqueadoAte;
+
+    /** Logins criados antes disto não valem mais (derruba sessões abertas num bloqueio). */
+    private Instant sessoesValidasDesde;
+
     @CreationTimestamp
     @Column(nullable = false, updatable = false)
     private Instant criadoEm;

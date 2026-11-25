@@ -1,0 +1,844 @@
+.home {
+  background: var(--color-bg);
+}
+
+/* ---------- Abertura (preta) ---------- */
+.hero {
+  display: grid;
+  grid-template-columns: 1fr;
+  min-height: calc(100vh - 93px);
+  background: var(--color-black);
+  color: var(--color-white);
+}
+
+.heroComFoto {
+  grid-template-columns: 1.1fr 0.9fr;
+}
+
+.heroText {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: var(--space-6);
+  padding: var(--space-16) max(var(--space-6), calc((100vw - var(--container)) / 2 + var(--space-6))) var(--space-16);
+}
+
+.heroEyebrow {
+  font-size: var(--text-xs);
+  font-weight: 500;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: #9a9893;
+}
+
+.heroTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(3.5rem, 9vw, 8.5rem);
+  font-weight: 500;
+  line-height: 0.92;
+  letter-spacing: -0.02em;
+}
+
+.heroStatus {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: #c9c7c2;
+}
+
+.heroActions {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+  margin-top: var(--space-4);
+}
+
+.btnLight {
+  display: inline-block;
+  padding: 18px 36px;
+  border: 1px solid var(--color-white);
+  border-radius: var(--radius);
+  background: var(--color-white);
+  color: var(--color-black);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  text-decoration: none;
+  transition: background var(--duration) var(--ease), color var(--duration) var(--ease);
+}
+
+.btnLight:hover {
+  background: transparent;
+  color: var(--color-white);
+}
+
+.linkLight {
+  font-size: var(--text-xs);
+  font-weight: 500;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-white);
+  text-underline-offset: 6px;
+}
+
+.heroPhoto {
+  position: relative;
+  min-height: 420px;
+}
+
+.heroPhoto img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* ---------- Seções ---------- */
+.section {
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: var(--space-24) var(--space-6);
+  border-bottom: var(--border);
+}
+
+.sectionHead {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-6);
+  margin-bottom: var(--space-12);
+}
+
+.sectionTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2.5rem, 5vw, var(--text-3xl));
+  font-weight: 500;
+  line-height: 1;
+}
+
+/* Serviços como um cardápio */
+.menu {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: var(--border-strong);
+}
+
+.menuItem {
+  display: grid;
+  grid-template-columns: auto 1fr auto auto;
+  align-items: baseline;
+  gap: var(--space-4);
+  padding: var(--space-6) 0;
+  border-bottom: var(--border);
+  color: inherit;
+  text-decoration: none;
+  transition: padding var(--duration) var(--ease);
+}
+
+.menuItem:hover {
+  padding-left: var(--space-3);
+}
+
+.menuName {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+}
+
+.menuName small {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.menuDots {
+  align-self: center;
+  border-bottom: 1px dotted var(--color-gray-300);
+  transform: translateY(6px);
+}
+
+.menuMeta {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.menuPrice {
+  min-width: 96px;
+  text-align: right;
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-variant-numeric: tabular-nums;
+}
+
+/* Sobre */
+.about {
+  display: grid;
+  grid-template-columns: 2fr 1fr;
+  gap: var(--space-16);
+}
+
+.aboutText {
+  margin: 0;
+  font-size: var(--text-lg);
+  line-height: 1.8;
+  white-space: pre-line;
+}
+
+.team ul {
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: var(--border);
+}
+
+.team li {
+  padding: var(--space-3) 0;
+  border-bottom: var(--border);
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+}
+
+.gallery {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--space-4);
+  margin-top: var(--space-16);
+}
+
+.gallery img {
+  width: 100%;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+}
+
+/* Visite */
+.visit {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-16);
+}
+
+.hours {
+  margin: var(--space-4) 0 0;
+  border-top: var(--border);
+}
+
+.hours div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-3) 0;
+  border-bottom: var(--border);
+}
+
+.hours dt,
+.hours dd {
+  margin: 0;
+}
+
+.hours dd {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  font-variant-numeric: tabular-nums;
+}
+
+.hours small {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.today {
+  font-weight: 700;
+}
+
+.address {
+  margin: var(--space-4) 0 var(--space-3);
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  line-height: 1.3;
+}
+
+.textLink {
+  font-size: var(--text-xs);
+  font-weight: 500;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  text-underline-offset: 5px;
+}
+
+.contacts {
+  margin: var(--space-12) 0 0;
+  padding: 0;
+  list-style: none;
+  border-top: var(--border);
+}
+
+.contacts li {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-3) 0;
+  border-bottom: var(--border);
+}
+
+.contacts span {
+  color: var(--color-text-muted);
+}
+
+.contacts a {
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.contacts a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* Chamada final */
+.closing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-8);
+  padding: var(--space-24) var(--space-6);
+  background: var(--color-black);
+  color: var(--color-white);
+  text-align: center;
+}
+
+.closingText {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 4vw, var(--text-2xl));
+  font-style: italic;
+}
+
+.footer {
+  display: flex;
+  justify-content: space-between;
+  max-width: var(--container);
+  margin: 0 auto;
+  padding: var(--space-8) var(--space-6);
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+/* Coluna "Contato" ao lado dos horários */
+.contacts {
+  margin-top: var(--space-4) !important;
+}
+
+.addressBlock {
+  margin-top: var(--space-12);
+}
+
+.hint {
+  margin: var(--space-4) 0 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.hint a {
+  color: var(--color-text);
+}
+
+@media (max-width: 860px) {
+  .heroComFoto {
+    grid-template-columns: 1fr;
+  }
+
+  .heroPhoto {
+    order: -1;
+    min-height: 320px;
+  }
+
+  .about,
+  .visit {
+    grid-template-columns: 1fr;
+    gap: var(--space-12);
+  }
+
+  .menuItem {
+    grid-template-columns: 1fr auto;
+  }
+
+  .menuDots,
+  .menuMeta {
+    display: none;
+  }
+}
+
+/* Promoções em destaque, acima do cardápio */
+.promos {
+  margin: 0 0 var(--space-8);
+  padding: 0;
+  list-style: none;
+}
+
+.promos li {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+  padding: var(--space-4) var(--space-6);
+  margin-bottom: var(--space-2);
+  background: var(--color-black);
+  color: var(--color-white);
+  font-size: var(--text-sm);
+}
+
+.promos strong {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+/* Planos */
+.plans {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(280px, 100%), 1fr));
+  gap: var(--space-4);
+}
+
+/* Caixa escura: destaque dentro da página clara */
+.plan {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  min-width: 0;
+  padding: var(--space-8);
+  background: var(--color-black);
+  color: var(--color-white);
+}
+
+.plan .planMeta,
+.plan .planPrice small {
+  color: #a9a7a2;
+}
+
+.plan .textLink {
+  color: var(--color-white);
+}
+
+.planName {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+}
+
+.planPrice {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 6px;
+  margin: var(--space-2) 0 var(--space-4);
+  font-family: var(--font-display);
+  font-size: clamp(2rem, 3.2vw, 2.6rem);
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.planPrice small {
+  font-family: var(--font-body);
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.planMeta {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.planText {
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-sm);
+}
+
+.plan .textLink {
+  margin-top: auto;
+  padding-top: var(--space-6);
+}
+
+.member {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+/* ---------- Lado direito da abertura: logo redonda + apresentação ---------- */
+.heroAside {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-8);
+  padding: var(--space-16) var(--space-8);
+  text-align: center;
+}
+
+.heroLogo {
+  display: block;
+  width: clamp(180px, 22vw, 280px);
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: 50%;
+  border: 1px solid #3a3a3a;
+  background: #141414;
+}
+
+.heroLogo img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.heroIntro {
+  max-width: 360px;
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+  font-style: italic;
+  line-height: 1.5;
+  color: #c9c7c2;
+}
+
+@media (max-width: 860px) {
+  .heroAside {
+    order: -1;
+    padding: var(--space-12) var(--space-6) 0;
+  }
+
+  .heroLogo {
+    width: 160px;
+  }
+}
+
+/* Textos escritos pelo dono podem ter palavras/links enormes sem espaço:
+   quebra a linha mesmo assim, para nunca passar da tela. */
+.aboutText,
+.heroIntro,
+.address,
+.planText,
+.menuName,
+.contacts a {
+  overflow-wrap: anywhere;
+}
+
+/* O nome só quebra entre palavras (nunca "test" / "e"); só uma palavra gigante quebraria */
+.heroTitle {
+  overflow-wrap: break-word;
+  hyphens: none;
+}
+
+/* Itens de grade não podem ficar mais largos que a coluna (padrão do navegador deixa) */
+.about > *,
+.visit > *,
+.hero > * {
+  min-width: 0;
+}
+
+/* Com logo/foto à direita, o texto não precisa de margem grande do lado direito */
+.heroComFoto .heroText {
+  padding-right: var(--space-8);
+}
+
+.heroComFoto .heroTitle {
+  font-size: clamp(3rem, 7vw, 7rem);
+}
+
+/* O nome tinha a linha mais baixa que a letra (line-height < 1): a "caixa" dele subia
+   por cima do endereço. Agora cada um ocupa o seu espaço. */
+.heroTitle {
+  line-height: 1.02;
+  padding-top: 0.04em;
+}
+
+.heroEyebrow {
+  position: relative;
+  z-index: 1;
+  align-self: flex-start;
+  margin-bottom: var(--space-2);
+  text-decoration: none;
+  transition: color var(--duration) var(--ease);
+}
+
+.heroEyebrow:hover {
+  color: var(--color-white);
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+/* ---------- Celular: o topo inteiro (logo, apresentação, endereço, nome e botões)
+   cabe numa tela só, junto e centralizado ---------- */
+@media (max-width: 860px) {
+  .hero,
+  .heroComFoto {
+    min-height: calc(100dvh - 93px);
+    align-content: center;
+    grid-template-rows: auto auto;
+  }
+
+  .heroAside {
+    gap: var(--space-4);
+    padding: var(--space-6) var(--space-4) 0;
+  }
+
+  .heroLogo {
+    width: 112px;
+  }
+
+  .heroIntro {
+    max-width: 320px;
+    font-size: var(--text-base);
+    line-height: 1.4;
+    /* no máximo 4 linhas no celular */
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .heroText,
+  .heroComFoto .heroText {
+    justify-content: flex-start;
+    gap: var(--space-4);
+    padding: var(--space-6) var(--space-4) var(--space-8);
+  }
+
+  .heroTitle,
+  .heroComFoto .heroTitle {
+    font-size: clamp(2.4rem, 11vw, 3.2rem);
+  }
+
+  .heroActions {
+    gap: var(--space-6);
+    margin-top: var(--space-2);
+  }
+
+  .heroActions .btnLight {
+    padding: 14px 22px;
+  }
+}
+
+/* Computador: logo maior e apresentação ocupando toda a largura do lado direito */
+@media (min-width: 861px) {
+  .heroAside {
+    justify-content: center;
+    gap: var(--space-8);
+    padding: var(--space-12) max(var(--space-6), calc((100vw - var(--container)) / 2 + var(--space-6))) var(--space-12) var(--space-8);
+  }
+
+  .heroLogo {
+    width: clamp(240px, 24vw, 340px);
+  }
+
+  .heroIntro {
+    max-width: 100%;
+    font-size: clamp(1.25rem, 1.7vw, 1.6rem);
+    line-height: 1.45;
+  }
+}
+
+/* ---------- Foto de fundo do topo (bannerhome.jpg) ----------
+   Fica atrás de tudo, em preto e branco e bem apagada, misturada ao preto.
+   O degradê por cima escurece mais o lado do texto para o nome continuar fácil de ler. */
+.hero {
+  position: relative;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.heroBg {
+  position: absolute;
+  inset: 0;
+  z-index: -2;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+  filter: grayscale(1) contrast(1.1) brightness(0.9);
+  opacity: 0.28;
+  pointer-events: none;
+  user-select: none;
+}
+
+.hero::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: linear-gradient(90deg, rgba(10, 10, 10, 0.75) 0%, rgba(10, 10, 10, 0.35) 60%, rgba(10, 10, 10, 0.55) 100%);
+  pointer-events: none;
+}
+
+@media (max-width: 860px) {
+  .hero::after {
+    background: linear-gradient(180deg, rgba(10, 10, 10, 0.45) 0%, rgba(10, 10, 10, 0.7) 100%);
+  }
+}
+
+/* ---------- Subtítulos da parte "Visite" (Horários, Contato, Endereço) ----------
+   Antes eram letrinhas cinza pequenas; agora são títulos de verdade, na fonte do site. */
+.subTitle {
+  margin: 0 0 var(--space-4);
+  font-family: var(--font-display);
+  font-size: clamp(1.6rem, 2.4vw, 2rem);
+  font-weight: 500;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  color: var(--color-text);
+}
+
+/* Com o subtítulo maior, o endereço fica um pouco menor para não competir com ele */
+.addressBlock .address {
+  margin-top: 0;
+  font-size: var(--text-lg);
+}
+
+/* Celular pequeno: o rótulo ("Assinatura", "01"...) e o título da seção quebram linha
+   em vez de passar da tela */
+@media (max-width: 420px) {
+  .sectionHead {
+    flex-wrap: wrap;
+    gap: var(--space-2) var(--space-4);
+  }
+}
+
+/* ---------- Primeira tela: topo + abertura preta enchem a tela toda ----------
+   Antes a altura era "tela - 93px" (altura do topo no computador). No celular o topo é menor,
+   e sobrava uma faixa clara embaixo. Agora a abertura pega exatamente o espaço que sobra. */
+.primeiraTela {
+  display: flex;
+  flex-direction: column;
+  min-height: 100vh;
+  min-height: 100svh;
+  background: var(--color-black);
+}
+
+.primeiraTela .hero,
+.primeiraTela .heroComFoto {
+  flex: 1 0 auto;
+  min-height: 0;
+}
+
+/* ---------- Tablet em pé (retrato): logo centralizada no alto, apresentação curta embaixo dela
+   (centralizada e larga), e o nome/endereço/botões no pé da primeira tela.
+   Só vale para tablet: celular (< 600px) e computador (tela deitada) continuam como estavam. ---------- */
+@media (min-width: 600px) and (max-width: 1366px) and (orientation: portrait) {
+  .primeiraTela .hero,
+  .primeiraTela .heroComFoto {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 1fr auto;
+    align-content: stretch;
+  }
+
+  .primeiraTela .heroAside {
+    order: -1;
+    align-self: center;
+    justify-content: center;
+    gap: var(--space-8);
+    padding: var(--space-16) var(--space-12) var(--space-8);
+  }
+
+  .primeiraTela .heroLogo {
+    width: clamp(200px, 30vw, 300px);
+  }
+
+  .primeiraTela .heroIntro {
+    max-width: 620px;
+    font-size: clamp(1.25rem, 2.6vw, 1.75rem);
+    line-height: 1.45;
+    display: block;
+    -webkit-line-clamp: unset;
+    overflow: visible;
+  }
+
+  .primeiraTela .heroText,
+  .primeiraTela .heroComFoto .heroText {
+    justify-content: flex-end;
+    padding: var(--space-8) var(--space-12) var(--space-16);
+  }
+}
+
+/* Apresentação curta em branco (antes era um cinza claro), em todos os tamanhos de tela */
+.heroIntro {
+  color: var(--color-white);
+}
+
+/* Tablet em pé: logo e apresentação maiores, com espaços iguais
+   (acima da logo = entre a logo e o texto = entre o texto e o nome da barbearia) */
+@media (min-width: 600px) and (max-width: 1366px) and (orientation: portrait) {
+  .primeiraTela .heroAside {
+    align-self: stretch;
+    justify-content: space-evenly;
+    gap: 0;
+    padding: 0 var(--space-12);
+  }
+
+  .primeiraTela .heroLogo {
+    width: clamp(280px, 45vw, 480px);
+  }
+
+  .primeiraTela .heroIntro {
+    max-width: 760px;
+    font-size: clamp(1.6rem, 3.6vw, 2.4rem);
+    line-height: 1.35;
+  }
+
+  .primeiraTela .heroText,
+  .primeiraTela .heroComFoto .heroText {
+    padding-top: 0;
+  }
+}
+
+/* Tablet em pé: logo e texto um pouco mais próximos; o bloco fica centralizado,
+   com espaço igual acima da logo e abaixo do texto */
+@media (min-width: 600px) and (max-width: 1366px) and (orientation: portrait) {
+  .primeiraTela .heroAside {
+    justify-content: center;
+    gap: clamp(40px, 6vh, 80px);
+  }
+}
+
+/* Rodapé: links de Termos e Privacidade */
+.footer {
+  flex-wrap: wrap;
+  gap: var(--space-3) var(--space-6);
+}
+
+.footerLinks {
+  display: flex;
+  gap: var(--space-6);
+}
+
+.footerLinks a {
+  color: inherit;
+  text-decoration: none;
+}
+
+.footerLinks a:hover {
+  color: var(--color-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+
+/* Galeria: até 4 fotos, as 4 lado a lado no computador e 2 por linha no celular */
+.gallery {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+@media (max-width: 700px) {
+  .gallery {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-3);
+  }
+}

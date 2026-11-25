@@ -34,6 +34,8 @@ public class SecurityConfig {
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http,
                                            JwtService jwtService,
+                                           com.barber.backend.repository.UserRepository userRepository,
+                                           com.barber.backend.repository.SuperAdminRepository superAdminRepository,
                                            ObjectMapper objectMapper) throws Exception {
         http
                 .csrf(csrf -> csrf.disable())
@@ -44,7 +46,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
 
                         // 🔓 Rotas abertas: login, cadastro, senha e dados públicos da barbearia
-                        .requestMatchers("/api/auth/**", "/api/public/**", "/api/admin/auth/**", "/error").permitAll()
+                        .requestMatchers("/api/auth/**", "/api/public/**", "/api/admin/auth/**", "/uploads/**", "/api/webhooks/**", "/error").permitAll()
 
                         // 🔒 Painel do dono do SaaS
                         .requestMatchers("/api/admin/**").hasRole("SUPER_ADMIN")
@@ -60,7 +62,7 @@ public class SecurityConfig {
                                 responderErro(res, objectMapper, HttpServletResponse.SC_FORBIDDEN,
                                         "Você não tem permissão para fazer isso."))
                 )
-                .addFilterBefore(new JwtAuthFilter(jwtService), UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(new JwtAuthFilter(jwtService, userRepository, superAdminRepository), UsernamePasswordAuthenticationFilter.class)
                 .httpBasic(httpBasic -> httpBasic.disable())
                 .formLogin(form -> form.disable());
 
@@ -81,7 +83,9 @@ public class SecurityConfig {
         config.setAllowedOrigins(allowedOrigins);
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("*"));
-        config.setAllowCredentials(true);
+        // O login vai pelo cabeçalho Authorization (Bearer), não por cookie: não precisamos de credenciais no CORS,
+        // e deixar desligado reduz o risco se algum dia uma origem errada for autorizada por engano.
+        config.setAllowCredentials(false);
 
         UrlBasedCorsConfigurationSource source = new UrlBasedCorsConfigurationSource();
         source.registerCorsConfiguration("/**", config);

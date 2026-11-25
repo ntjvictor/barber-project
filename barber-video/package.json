@@ -1,0 +1,22 @@
+{
+  "name": "barber-video",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Vídeo promocional da plataforma (Remotion). Separado do site: não altera o SaaS.",
+  "scripts": {
+    "studio": "remotion studio",
+    "render": "remotion render Promo out/promo-com-narracao.mp4 && remotion render PromoSemNarracao out/promo-sem-narracao.mp4",
+    "capturar": "node scripts/capturar-telas.mjs",
+    "trilha": "node scripts/gerar-trilha.mjs"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.290",
+    "@remotion/google-fonts": "4.0.290",
+    "react": "18.3.1",
+    "react-dom": "18.3.1",
+    "remotion": "4.0.290"
+  },
+  "devDependencies": {
+    "puppeteer-core": "^23.0.0"
+  }
+}

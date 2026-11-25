@@ -1,0 +1,13 @@
+node_modules/
+out/
+.remotion/
+.tts/
+elevenlabs.key
+
+# Trilhas geradas por código (recriam-se com: npm run trilha). Não incham o Git.
+public/audio/trilha.wav
+public/audio/trilha-1-lofi.wav
+public/audio/trilha-2-moderna.wav
+public/audio/trilha-3-trap.wav
+# Prévias e amostras exportadas
+out/

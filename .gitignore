@@ -9,3 +9,9 @@ target/
 .env.*
 # Configurações locais do backend (senhas do seu PC)
 local.properties
+
+# Imagens enviadas no painel (ficam só no servidor)
+uploads/
+
+# Backups do banco (têm dados pessoais dos clientes: NUNCA vão para o GitHub)
+backups/

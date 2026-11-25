@@ -6,22 +6,22 @@
   /* Cores */
   --color-black: #0a0a0a;
   --color-white: #ffffff;
-  --color-paper: #f7f6f3;      /* branco "papel", fundo de seções */
-  --color-gray-900: #1c1c1c;
-  --color-gray-700: #3d3d3d;
-  --color-gray-500: #6e6e6e;   /* texto secundário */
-  --color-gray-300: #c9c9c9;   /* bordas */
-  --color-gray-100: #ececec;   /* divisórias suaves */
+  --color-paper: #e4e2dd;      /* cinza "papel", fundo de seções */
+  --color-gray-900: #161616;
+  --color-gray-700: #2e2e2e;
+  --color-gray-500: #505050;   /* texto secundário (mais escuro = mais contraste) */
+  --color-gray-300: #a3a19c;   /* bordas */
+  --color-gray-100: #d6d4cf;   /* divisórias suaves */
   --color-danger: #8b1e1e;     /* único tom fora do P&B: só para erros */
 
-  --color-bg: var(--color-white);
+  --color-bg: #efeeea;         /* fundo levemente acinzentado, em vez de branco puro */
   --color-text: var(--color-black);
   --color-text-muted: var(--color-gray-500);
   --color-border: var(--color-gray-300);
 
   /* Tipografia */
-  --font-display: "Cormorant Garamond", "Times New Roman", serif;
-  --font-body: "Inter", system-ui, -apple-system, sans-serif;
+  --font-display: "Bodoni Moda", "Didot", "Times New Roman", serif;
+  --font-body: "Manrope Variable", "Manrope", system-ui, -apple-system, sans-serif;
 
   --text-xs: 0.75rem;    /* 12px */
   --text-sm: 0.875rem;   /* 14px */

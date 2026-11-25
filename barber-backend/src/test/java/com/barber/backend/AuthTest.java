@@ -93,7 +93,7 @@ class AuthTest extends ApiTestSupport {
                 .andExpect(jsonPath("$.error").value("CPF inválido."));
 
         postJson("/api/auth/" + slug + "/register", Map.of(
-                "name", "Fulano", "email", "fulano@teste.test", "cpf", novoCpf(), "password", "curta"), null)
+                "name", "Fulano", "email", "fulano@teste.test", "cpf", novoCpf(), "password", "curta", "aceitaTermos", true), null)
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error").value("A senha precisa ter de 8 a 72 caracteres."));
     }
@@ -183,5 +183,85 @@ class AuthTest extends ApiTestSupport {
 
         postJson("/api/auth/" + outro + "/reset-password", Map.of("token", codigo, "password", "nova-senha-456"), null)
                 .andExpect(status().isBadRequest());
+    }
+
+    // ---------- Bloqueio por senhas erradas ----------
+
+    private void errarSenha(int vezes, int statusEsperado) throws Exception {
+        for (int i = 0; i < vezes; i++) {
+            postJson("/api/auth/" + slug + "/login", Map.of("login", "cliente@teste.test", "password", "errada-000"), null)
+                    .andExpect(status().is(statusEsperado));
+        }
+    }
+
+    @Test
+    void quintaSenhaErradaBloqueiaAContaAteTrocarASenha() throws Exception {
+        errarSenha(4, 401);
+        // 5ª errada: bloqueia
+        postJson("/api/auth/" + slug + "/login", Map.of("login", "cliente@teste.test", "password", "errada-000"), null)
+                .andExpect(status().isLocked())
+                .andExpect(jsonPath("$.error").value(AuthService.CONTA_BLOQUEADA));
+
+        // Nem com a senha certa entra (pode ser o invasor que acertou), nem pelo CPF
+        postJson("/api/auth/" + slug + "/login", Map.of("login", "cliente@teste.test", "password", SENHA), null)
+                .andExpect(status().isLocked());
+        postJson("/api/auth/" + slug + "/login", Map.of("login", cpf, "password", SENHA), null)
+                .andExpect(status().isLocked());
+
+        // Trocou a senha: conta liberada
+        Barbearia b = barbeariaRepository.findBySlug(slug).orElseThrow();
+        String codigo = TenantContext.executarComo(b.getId(),
+                () -> passwordResetService.solicitar(b, "cliente@teste.test")).orElseThrow();
+        postJson("/api/auth/" + slug + "/reset-password", Map.of("token", codigo, "password", "senha-nova-789"), null)
+                .andExpect(status().isOk());
+        login(slug, "cliente@teste.test", "senha-nova-789");
+    }
+
+    @Test
+    void entrarCertoZeraAContagem() throws Exception {
+        errarSenha(4, 401);
+        login(slug, "cliente@teste.test", SENHA);
+        errarSenha(4, 401); // ainda não bloqueia: a contagem recomeçou
+        login(slug, "cliente@teste.test", SENHA);
+    }
+
+    @Test
+    void usuarioInexistenteNuncaBloqueia() throws Exception {
+        for (int i = 0; i < 7; i++) {
+            postJson("/api/auth/" + slug + "/login", Map.of("login", "ninguem@teste.test", "password", "x-123456"), null)
+                    .andExpect(status().isUnauthorized());
+        }
+    }
+
+    // ---------- Logins abertos caem quando a conta é bloqueada ou a senha muda ----------
+
+    @Test
+    void quemJaEstavaLogadoCaiQuandoAContaEBloqueada() throws Exception {
+        String token = login(slug, "cliente@teste.test", SENHA);
+        getJson("/api/me", token).andExpect(status().isOk());
+
+        Thread.sleep(1100); // o token guarda a hora só até os segundos
+        errarSenha(4, 401);
+        postJson("/api/auth/" + slug + "/login", Map.of("login", "cliente@teste.test", "password", "errada-000"), null)
+                .andExpect(status().isLocked());
+
+        // O login que já estava aberto (pode ser o invasor) não vale mais
+        getJson("/api/me", token).andExpect(status().isUnauthorized());
+    }
+
+    @Test
+    void trocarASenhaDerrubaOsLoginsAntigos() throws Exception {
+        String antigo = login(slug, "cliente@teste.test", SENHA);
+        Thread.sleep(1100);
+
+        Barbearia b = barbeariaRepository.findBySlug(slug).orElseThrow();
+        String codigo = TenantContext.executarComo(b.getId(),
+                () -> passwordResetService.solicitar(b, "cliente@teste.test")).orElseThrow();
+        postJson("/api/auth/" + slug + "/reset-password", Map.of("token", codigo, "password", "senha-nova-789"), null)
+                .andExpect(status().isOk());
+
+        getJson("/api/me", antigo).andExpect(status().isUnauthorized());
+        String novo = login(slug, "cliente@teste.test", "senha-nova-789");
+        getJson("/api/me", novo).andExpect(status().isOk());
     }
 }

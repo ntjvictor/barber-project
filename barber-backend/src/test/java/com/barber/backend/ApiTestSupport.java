@@ -62,6 +62,14 @@ abstract class ApiTestSupport {
         return mvc.perform(req);
     }
 
+    ResultActions putJson(String url, Object body, String token) throws Exception {
+        MockHttpServletRequestBuilder req = org.springframework.test.web.servlet.request.MockMvcRequestBuilders.put(url)
+                .contentType(MediaType.APPLICATION_JSON)
+                .content(om.writeValueAsString(body));
+        if (token != null) req.header("Authorization", "Bearer " + token);
+        return mvc.perform(req);
+    }
+
     ResultActions getJson(String url, String token) throws Exception {
         MockHttpServletRequestBuilder req = get(url);
         if (token != null) req.header("Authorization", "Bearer " + token);
@@ -89,7 +97,8 @@ abstract class ApiTestSupport {
 
     ResultActions registrar(String slug, String nome, String email, String cpf) throws Exception {
         return postJson("/api/auth/" + slug + "/register", Map.of(
-                "name", nome, "email", email, "cpf", cpf, "phone", "11999990000", "password", SENHA
+                "name", nome, "email", email, "cpf", cpf, "phone", "11999990000", "password", SENHA,
+                "aceitaTermos", true
         ), null);
     }
 
@@ -97,5 +106,11 @@ abstract class ApiTestSupport {
         var r = postJson("/api/auth/" + slug + "/login", Map.of("login", login, "password", senha), null)
                 .andExpect(status().isOk());
         return json(r).get("token").asText();
+    }
+
+    /** Conecta a conta Asaas da barbearia pelo painel (o AsaasClient de teste precisa responder lerConta). */
+    void conectarAsaas(String tokenDono) throws Exception {
+        putJson("/api/painel/asaas", Map.of("apiKey", "$aact_hmlg_teste", "senha", SENHA), tokenDono)
+                .andExpect(status().isOk());
     }
 }

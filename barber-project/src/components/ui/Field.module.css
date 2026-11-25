@@ -34,3 +34,40 @@ textarea.control { resize: vertical; min-height: 96px; }
 .invalid { border-bottom-color: var(--color-danger); }
 .error { font-size: var(--text-sm); color: var(--color-danger); }
 .hint { font-size: var(--text-sm); color: var(--color-text-muted); }
+
+/* ---------- Senha com "olhinho" (mostrar/esconder) ---------- */
+.senha {
+  position: relative;
+}
+
+/* espaço à direita para o texto não ficar embaixo do ícone */
+.comOlho {
+  padding-right: 36px;
+}
+
+.olho {
+  position: absolute;
+  top: 50%;
+  right: 0;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--color-text-muted);
+  cursor: pointer;
+  transform: translateY(-50%);
+  transition: color var(--duration) var(--ease);
+}
+
+.olho:hover,
+.olho[aria-pressed="true"] {
+  color: var(--color-text);
+}
+
+.olho:focus-visible {
+  outline: 1px solid currentColor;
+  outline-offset: 2px;
+}

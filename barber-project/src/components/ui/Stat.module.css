@@ -11,6 +11,10 @@
   letter-spacing: var(--tracking-wide);
   text-transform: uppercase;
   color: var(--color-text-muted);
+  /* Sempre reserva 2 linhas: se um rótulo quebra ("Serviços ativos") e o vizinho não,
+     os números continuam todos na mesma altura */
+  line-height: 1.4;
+  min-height: 2.8em;
 }
 .value {
   font-family: var(--font-display);

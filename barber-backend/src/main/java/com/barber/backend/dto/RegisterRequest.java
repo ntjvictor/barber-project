@@ -25,6 +25,9 @@ public record RegisterRequest(
 
         @NotBlank(message = "Informe uma senha.")
         @Size(min = 8, max = 72, message = "A senha precisa ter de 8 a 72 caracteres.")
-        String password
+        String password,
+
+        @jakarta.validation.constraints.AssertTrue(message = "Para criar a conta, aceite os Termos de Uso e a Política de Privacidade.")
+        boolean aceitaTermos
 ) {
 }

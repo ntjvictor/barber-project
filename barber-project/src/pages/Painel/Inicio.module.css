@@ -1,0 +1,130 @@
+.loading {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-8);
+  margin-bottom: var(--space-16);
+}
+
+.steps {
+  max-width: 880px;
+}
+
+.stepsTitle {
+  margin: 0 0 var(--space-6);
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-weight: 500;
+}
+
+.list {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  border-top: var(--border);
+}
+
+.step {
+  display: grid;
+  grid-template-columns: 48px 1fr auto auto;
+  align-items: center;
+  gap: var(--space-6);
+  padding: var(--space-6) 0;
+  border-bottom: var(--border);
+}
+
+.stepIndex {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  color: var(--color-gray-300);
+}
+
+.stepText {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.stepTitle {
+  font-weight: 500;
+}
+
+.stepHint {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.stepStatus {
+  font-size: 11px;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-gray-500);
+}
+
+.stepLink {
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  text-decoration: none;
+  white-space: nowrap;
+}
+
+.stepLink:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.note {
+  max-width: 560px;
+  padding: var(--space-8) 0;
+  border-top: var(--border);
+  border-bottom: var(--border);
+}
+
+.noteTitle {
+  margin: 0 0 var(--space-3);
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  font-style: italic;
+}
+
+.noteText {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  line-height: 1.7;
+}
+
+@media (max-width: 900px) {
+  .stats {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .step {
+    grid-template-columns: 36px 1fr;
+  }
+
+  .stepStatus,
+  .stepLink {
+    grid-column: 2;
+  }
+}
+
+.finance {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  max-width: 880px;
+  padding: var(--space-8) 0;
+  margin-bottom: var(--space-16);
+  border-top: var(--border-strong);
+  border-bottom: var(--border);
+}
+
+.finance .noteTitle {
+  margin: 0;
+}

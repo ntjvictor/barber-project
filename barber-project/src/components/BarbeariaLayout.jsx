@@ -1,11 +1,14 @@
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useState } from "react";
 import { Outlet, useParams } from "react-router-dom";
 import api from "../services/api";
 import NaoEncontrada from "../pages/NaoEncontrada";
 
 const BarbeariaContext = createContext(null);
 
-/** Dados da barbearia atual ({ slug, nome }) em qualquer página dentro de /:slug */
+/**
+ * Dados públicos da barbearia atual em qualquer página dentro de /:slug
+ * ({ slug, nome, sobre, endereco, whatsapp, instagram, logoUrl, fotos, horarios, servicos, recarregar }).
+ */
 export function useBarbearia() {
   return useContext(BarbeariaContext);
 }
@@ -18,23 +21,26 @@ export default function BarbeariaLayout() {
   const { slug } = useParams();
   const [estado, setEstado] = useState({ carregando: true, barbearia: null });
 
-  useEffect(() => {
-    let ativo = true;
-    setEstado({ carregando: true, barbearia: null });
-    api
-      .get(`/public/barbearias/${encodeURIComponent(slug)}`)
-      .then((res) => ativo && setEstado({ carregando: false, barbearia: res.data }))
-      .catch(() => ativo && setEstado({ carregando: false, barbearia: null }));
-    return () => {
-      ativo = false;
-    };
+  const carregar = useCallback(async () => {
+    try {
+      const res = await api.get(`/public/barbearias/${encodeURIComponent(slug)}`);
+      setEstado({ carregando: false, barbearia: res.data });
+      document.title = res.data.nome;
+    } catch {
+      setEstado({ carregando: false, barbearia: null });
+    }
   }, [slug]);
+
+  useEffect(() => {
+    setEstado({ carregando: true, barbearia: null });
+    carregar();
+  }, [carregar]);
 
   if (estado.carregando) return null;
   if (!estado.barbearia) return <NaoEncontrada />;
 
   return (
-    <BarbeariaContext.Provider value={estado.barbearia}>
+    <BarbeariaContext.Provider value={{ ...estado.barbearia, recarregar: carregar }}>
       <Outlet />
     </BarbeariaContext.Provider>
   );

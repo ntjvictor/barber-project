@@ -28,9 +28,14 @@ public class JwtAuthFilter extends OncePerRequestFilter {
     private static final String PREFIXO = "Bearer ";
 
     private final JwtService jwtService;
+    private final com.barber.backend.repository.UserRepository userRepository;
+    private final com.barber.backend.repository.SuperAdminRepository superAdminRepository;
 
-    public JwtAuthFilter(JwtService jwtService) {
+    public JwtAuthFilter(JwtService jwtService, com.barber.backend.repository.UserRepository userRepository,
+                         com.barber.backend.repository.SuperAdminRepository superAdminRepository) {
         this.jwtService = jwtService;
+        this.userRepository = userRepository;
+        this.superAdminRepository = superAdminRepository;
     }
 
     @Override
@@ -41,17 +46,25 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
         try {
             if (header != null && header.startsWith(PREFIXO)) {
-                jwtService.lerToken(header.substring(PREFIXO.length())).ifPresent(usuario -> {
+                jwtService.lerTokenComData(header.substring(PREFIXO.length())).ifPresent(lido -> {
+                    AuthUser usuario = lido.usuario();
+                    if (usuario.papel() == Papel.SUPER_ADMIN && !sessaoSuperAdminValida(usuario.userId(), lido.emitidoEm())) {
+                        return; // super admin bloqueado ou login anterior ao bloqueio: não vale mais
+                    }
+                    if (usuario.papel() != Papel.SUPER_ADMIN) {
+                        TenantContext.set(usuario.barbeariaId());
+                        // Conta bloqueada, desativada, ou login anterior a um bloqueio/troca de senha: não vale mais.
+                        if (!sessaoAindaValida(usuario.userId(), lido.emitidoEm())) {
+                            TenantContext.clear();
+                            return; // segue como "não logado": as rotas protegidas respondem 401
+                        }
+                    }
                     var auth = new UsernamePasswordAuthenticationToken(
                             usuario,
                             null,
                             List.of(new SimpleGrantedAuthority("ROLE_" + usuario.papel().name()))
                     );
                     SecurityContextHolder.getContext().setAuthentication(auth);
-
-                    if (usuario.papel() != Papel.SUPER_ADMIN) {
-                        TenantContext.set(usuario.barbeariaId());
-                    }
                 });
             }
             chain.doFilter(request, response);
@@ -60,5 +73,24 @@ public class JwtAuthFilter extends OncePerRequestFilter {
             TenantContext.clear();
             SecurityContextHolder.clearContext();
         }
+    }
+
+    private boolean sessaoAindaValida(Long userId, java.time.Instant emitidoEm) {
+        return userRepository.situacaoSessao(userId)
+                .filter(com.barber.backend.repository.UserRepository.SituacaoSessao::ativo)
+                .filter(sit -> sit.bloqueadoEm() == null)
+                // o token guarda a data só até os segundos; comparamos na mesma precisão
+                .filter(sit -> sit.sessoesValidasDesde() == null
+                        || !emitidoEm.isBefore(sit.sessoesValidasDesde().truncatedTo(java.time.temporal.ChronoUnit.SECONDS)))
+                .isPresent();
+    }
+
+    private boolean sessaoSuperAdminValida(Long id, java.time.Instant emitidoEm) {
+        java.time.Instant agora = java.time.Instant.now();
+        return superAdminRepository.sessao(id)
+                .filter(x -> x.bloqueadoAte() == null || !agora.isBefore(x.bloqueadoAte()))
+                .filter(x -> x.sessoesValidasDesde() == null
+                        || !emitidoEm.isBefore(x.sessoesValidasDesde().truncatedTo(java.time.temporal.ChronoUnit.SECONDS)))
+                .isPresent();
     }
 }

@@ -31,6 +31,7 @@ export function sair() {
 export function paginaInicial(usuario) {
   const slug = usuario?.barbearia?.slug;
   if (!slug) return "/";
-  if (usuario.papel === "DONO" || usuario.papel === "BARBEIRO") return `/${slug}/admin`;
+  if (usuario.papel === "DONO") return `/${slug}/admin/inicio`;
+  if (usuario.papel === "BARBEIRO") return `/${slug}/admin/agenda`;
   return `/${slug}`;
 }

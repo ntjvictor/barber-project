@@ -1,0 +1,439 @@
+.layout {
+  display: grid;
+  grid-template-columns: 1fr 340px;
+  gap: var(--space-16);
+  align-items: start;
+}
+
+.steps {
+  display: flex;
+  flex-direction: column;
+}
+
+.step {
+  padding: var(--space-8) 0 var(--space-12);
+  border-top: var(--border-strong);
+  animation: aparecer 260ms var(--ease);
+}
+
+.stepHead {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-4);
+  margin-bottom: var(--space-6);
+}
+
+.stepNum {
+  font-size: var(--text-xs);
+  font-variant-numeric: tabular-nums;
+  color: var(--color-text-muted);
+}
+
+.stepTitle {
+  margin: 0;
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 500;
+}
+
+.empty {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+/* Botões de escolha (serviço e barbeiro) */
+.options {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: var(--space-3);
+}
+
+.option,
+.day,
+.time {
+  border: var(--border);
+  border-radius: var(--radius);
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  transition: border-color var(--duration) var(--ease), background var(--duration) var(--ease), color var(--duration) var(--ease);
+}
+
+.option:hover:not(:disabled),
+.day:hover:not(:disabled),
+.time:hover:not(:disabled) {
+  border-color: var(--color-black);
+}
+
+.option:disabled,
+.day:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+
+.selected,
+.selected:hover {
+  background: var(--color-black);
+  border-color: var(--color-black);
+  color: var(--color-white);
+}
+
+.option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-4);
+  text-align: left;
+}
+
+.optionTitle {
+  font-family: var(--font-display);
+  font-size: var(--text-lg);
+}
+
+.optionMeta {
+  font-size: var(--text-sm);
+  opacity: 0.75;
+}
+
+/* Dias */
+.days {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: var(--space-2);
+}
+
+.day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: var(--space-3) 0;
+}
+
+.daySemana {
+  font-size: 11px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  opacity: 0.7;
+}
+
+.dayNumero {
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  line-height: 1.1;
+}
+
+/* Horários */
+.times {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(88px, 1fr));
+  gap: var(--space-2);
+}
+
+.time {
+  padding: var(--space-3) 0;
+  font-variant-numeric: tabular-nums;
+}
+
+/* Resumo */
+.summary {
+  position: sticky;
+  top: var(--space-6);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  padding: var(--space-8);
+  background: var(--color-white);
+  border: var(--border);
+}
+
+.summaryList {
+  margin: 0;
+  border-top: var(--border);
+}
+
+.summaryList div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-4);
+  padding: var(--space-3) 0;
+  border-bottom: var(--border);
+  font-size: var(--text-sm);
+}
+
+.summaryList dt {
+  color: var(--color-text-muted);
+}
+
+.summaryList dd {
+  margin: 0;
+  text-align: right;
+  font-weight: 500;
+}
+
+.total {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+}
+
+.total span {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.total strong {
+  font-family: var(--font-display);
+  font-size: var(--text-2xl);
+  font-weight: 500;
+}
+
+.note {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.error {
+  margin: 0;
+  font-size: var(--text-sm);
+  color: var(--color-danger);
+}
+
+/* Tela de confirmação */
+.done {
+  max-width: 640px;
+}
+
+.doneActions {
+  display: flex;
+  gap: var(--space-6);
+  margin-top: var(--space-12);
+}
+
+@keyframes aparecer {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+}
+
+@media (max-width: 960px) {
+  .layout {
+    grid-template-columns: 1fr;
+  }
+
+  .summary {
+    position: static;
+  }
+
+  .days {
+    grid-template-columns: repeat(4, 1fr);
+  }
+}
+
+.totalValues {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-3);
+}
+
+.totalValues s {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+.promo {
+  margin: 0;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+}
+
+.credit {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: var(--border-strong);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.credit input {
+  accent-color: var(--color-black);
+}
+
+/* Escolha da forma de pagamento */
+.payment {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.payment legend {
+  margin-bottom: var(--space-3);
+}
+
+.payOption {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-3);
+  border: var(--border);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.payOption:has(input:checked) {
+  border-color: var(--color-black);
+}
+
+.payOption input {
+  margin: 0;
+  accent-color: var(--color-black);
+}
+
+.payOption small {
+  display: block;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+/* Escolha do barbeiro: foto + nome */
+.barbers {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--space-3);
+}
+
+.barber {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: var(--border);
+  border-radius: var(--radius);
+  background: transparent;
+  font: inherit;
+  color: inherit;
+  text-align: center;
+  cursor: pointer;
+  transition: border-color var(--duration) var(--ease), background var(--duration) var(--ease), color var(--duration) var(--ease);
+}
+
+.barber:hover {
+  border-color: var(--color-black);
+}
+
+/* Barbeiro escolhido: preto igual ao serviço, dia e horário escolhidos
+   (o .barber acima vinha depois do .selected e apagava o fundo preto) */
+.barber.selected,
+.barber.selected:hover {
+  background: var(--color-black);
+  border-color: var(--color-black);
+  color: var(--color-white);
+}
+
+/* Resumo em preto (destaque). Trocamos as cores base só aqui dentro,
+   assim linhas, textos, opções de pagamento e o botão se invertem juntos. */
+.summary {
+  --color-black: #ffffff;
+  --color-white: #0b0b0b;
+  --color-text: #f2f1ee;
+  --color-text-muted: #a9a7a2;
+  --color-gray-500: #a9a7a2;
+  --color-gray-700: #cfcdc8;
+  --color-gray-300: #5c5a56;
+  --color-border: #333333;
+  --color-danger: #ff8f87;
+  --border: 1px solid var(--color-border);
+  --border-strong: 1px solid #f2f1ee;
+  background: #0b0b0b;
+  border-color: #0b0b0b;
+  color: var(--color-text);
+  color-scheme: dark; /* bolinhas de opção (radio) no estilo escuro */
+}
+
+.summary :global(.eyebrow) {
+  color: #a9a7a2;
+}
+
+/* Opções de pagamento brancas dentro do resumo preto */
+.summary .payOption {
+  background: #f2f1ee;
+  color: #0b0b0b;
+  border-color: #f2f1ee;
+  color-scheme: light;
+}
+
+.summary .payOption small {
+  color: #505050;
+}
+
+.summary .payOption input {
+  accent-color: #0b0b0b;
+}
+
+/* A escolhida ganha um contorno claro por fora, para se destacar */
+.summary .payOption:has(input:checked) {
+  border-color: #0b0b0b;
+  outline: 2px solid #f2f1ee;
+  outline-offset: 2px;
+}
+
+.summary .credit input {
+  accent-color: #f2f1ee;
+}
+
+/* No resumo preto: preço e avisos em branco */
+.summary .total strong,
+.summary .note,
+.summary .promo {
+  color: #ffffff;
+}
+
+/* ---------- Celular: só o resumo (recibo) em preto, de ponta a ponta da tela,
+   indo até o fim da página (sem a moldura clara em volta) ---------- */
+@media (max-width: 860px) {
+  .pagina .summary {
+    margin: var(--space-8) calc(-1 * var(--space-6)) calc(-1 * var(--space-24));
+    padding: var(--space-12) var(--space-6) var(--space-16);
+    border: 0;
+    border-radius: 0;
+  }
+}
+
+/* Celular pequeno: a página tem menos margem dos lados, então o resumo preto
+   "estica" só esse tanto (antes passava 20px da tela) */
+@media (max-width: 420px) {
+  .pagina .summary {
+    margin-left: calc(-1 * var(--space-4));
+    margin-right: calc(-1 * var(--space-4));
+    padding-left: var(--space-4);
+    padding-right: var(--space-4);
+  }
+}
+
+/* A coluna única pode encolher até a largura da tela (sem isso, os dias e horários
+   "seguravam" a coluna mais larga que o celular) */
+@media (max-width: 960px) {
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 300px) {
+  .days {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}

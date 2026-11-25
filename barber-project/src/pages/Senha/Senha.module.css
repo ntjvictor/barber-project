@@ -5,7 +5,7 @@
   align-items: center;
   justify-content: center;
   padding: var(--space-16) var(--space-6);
-  background: var(--color-white);
+  background: var(--color-bg);
 }
 
 .box {

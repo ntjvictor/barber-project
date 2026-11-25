@@ -17,7 +17,7 @@ import java.time.Instant;
 @Getter
 @Setter
 @NoArgsConstructor
-public class PasswordResetToken {
+public class PasswordResetToken implements PertenceABarbearia {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
