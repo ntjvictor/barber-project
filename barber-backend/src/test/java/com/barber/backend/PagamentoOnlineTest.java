@@ -168,6 +168,92 @@ class PagamentoOnlineTest extends ApiTestSupport {
         verify(asaas, never()).estornar(any());
     }
 
+    // ---------- Cancelamento pela equipe de um corte já pago online ----------
+
+    @Test
+    void donoCancelaPagoEscolhendoDevolverODinheiroOuCredito() throws Exception {
+        ativarPagamentoOnline();
+        long id1 = pagar(agendarOnline("10:00"));
+        long id2 = pagar(agendarOnline("11:00"));
+
+        // sem escolher: recusa com explicação
+        postJson("/api/agendamentos/" + id1 + "/cancelar", Map.of(), dono).andExpect(status().isBadRequest());
+
+        // devolver o dinheiro: estorna pelo Asaas
+        postJson("/api/agendamentos/" + id1 + "/cancelar", Map.of("destino", "REEMBOLSO"), dono)
+                .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("CANCELADO"));
+        verify(asaas).estornar("pay_ag_" + barbeariaRepository.findBySlug(slug).orElseThrow().getId() + "_" + id1);
+
+        // dar crédito: vira saldo do cliente
+        postJson("/api/agendamentos/" + id2 + "/cancelar", Map.of("destino", "CREDITO"), dono).andExpect(status().isOk());
+        getJson("/api/creditos/meus", cliente).andExpect(jsonPath("$.saldo").value(50.0));
+    }
+
+    // ---------- Falta de quem já pagou online (decisão só do dono) ----------
+
+    private void jaPassou(long id) {
+        java.time.LocalDateTime inicio = java.time.LocalDateTime.now(ZoneId.of("America/Sao_Paulo")).minusHours(2).withSecond(0).withNano(0);
+        jdbc.update("update agendamentos set inicio = ?, fim = ? where id = ?", inicio, inicio.plusMinutes(30), id);
+    }
+
+    @Test
+    void faltaDeQuemPagouOnlineODonoEscolheDevolverCreditoOuFicar() throws Exception {
+        ativarPagamentoOnline();
+        long devolver = pagar(agendarOnline("10:00"));
+        long credito = pagar(agendarOnline("11:00"));
+        long ficar = pagar(agendarOnline("12:00"));
+        jaPassou(devolver);
+        jaPassou(credito);
+        jaPassou(ficar);
+
+        postJson("/api/equipe/agendamentos/" + devolver + "/faltou", Map.of("destino", "REEMBOLSO"), dono)
+                .andExpect(status().isOk()).andExpect(jsonPath("$.status").value("FALTOU"));
+        verify(asaas).estornar(contains("_" + devolver));
+
+        postJson("/api/equipe/agendamentos/" + credito + "/faltou", Map.of("destino", "CREDITO"), dono).andExpect(status().isOk());
+        getJson("/api/creditos/meus", cliente).andExpect(jsonPath("$.saldo").value(50.0));
+
+        postJson("/api/equipe/agendamentos/" + ficar + "/faltou", Map.of(), dono).andExpect(status().isOk());
+        verify(asaas, times(1)).estornar(any()); // só o primeiro foi devolvido
+        assertThat(jdbc.queryForObject("select destino_estorno from agendamentos where id = ?", String.class, ficar)).isNull();
+    }
+
+    @Test
+    void barbeiroSoMarcaAFaltaNaoDevolveNemDaCredito() throws Exception {
+        ativarPagamentoOnline();
+        long id = pagar(agendarOnline("10:00"));
+        jaPassou(id);
+        String ze = login(slug, "ze@pg.test", SENHA);
+
+        postJson("/api/equipe/agendamentos/" + id + "/faltou", Map.of("destino", "REEMBOLSO"), ze).andExpect(status().isForbidden());
+        postJson("/api/equipe/agendamentos/" + id + "/faltou", Map.of("destino", "CREDITO"), ze).andExpect(status().isForbidden());
+        postJson("/api/equipe/agendamentos/" + id + "/faltou", Map.of(), ze).andExpect(status().isOk());
+        verify(asaas, never()).estornar(any());
+    }
+
+    @Test
+    void clienteNaoMarcaFaltaNemPedeDevolucaoPorEla() throws Exception {
+        ativarPagamentoOnline();
+        long id = pagar(agendarOnline("10:00"));
+        jaPassou(id);
+        postJson("/api/equipe/agendamentos/" + id + "/faltou", Map.of("destino", "REEMBOLSO"), cliente)
+                .andExpect(status().isForbidden());
+        verify(asaas, never()).estornar(any());
+    }
+
+    @Test
+    void barbeiroCancelaPagoSoDandoCreditoNuncaDevolveDinheiro() throws Exception {
+        ativarPagamentoOnline();
+        long id = pagar(agendarOnline("10:00"));
+        String ze = login(slug, "ze@pg.test", SENHA);
+
+        postJson("/api/agendamentos/" + id + "/cancelar", Map.of("destino", "REEMBOLSO"), ze).andExpect(status().isForbidden());
+        verify(asaas, never()).estornar(any());
+
+        postJson("/api/agendamentos/" + id + "/cancelar", Map.of(), ze).andExpect(status().isOk());
+        getJson("/api/creditos/meus", cliente).andExpect(jsonPath("$.saldo").value(50.0));
+    }
+
     @Test
     void desistirAntesDePagarApagaACobranca() throws Exception {
         ativarPagamentoOnline();
@@ -190,6 +276,71 @@ class PagamentoOnlineTest extends ApiTestSupport {
         assertThat(liberados).isEqualTo(1);
         assertThat(json(getJson("/api/agendamentos/meus", cliente)).get(0).get("status").asText()).isEqualTo("CANCELADO");
         agendarOnline("10:00").andExpect(status().isCreated()); // horário livre de novo
+    }
+
+    // ---------- Conferência direta no Asaas (quando o aviso/webhook não chega) ----------
+
+    private long agendadoId(String hora) throws Exception {
+        return json(agendarOnline(hora).andExpect(status().isCreated())).get("id").asLong();
+    }
+
+    @Test
+    void telaDePagamentoConfirmaPerguntandoAoAsaasSemWebhook() throws Exception {
+        ativarPagamentoOnline();
+        long id = agendadoId("10:00");
+
+        when(asaas.statusCobranca(any())).thenReturn("PENDING");
+        postJson("/api/agendamentos/" + id + "/verificar-pagamento", Map.of(), cliente)
+                .andExpect(status().isOk()).andExpect(jsonPath("$.pago").value(false));
+
+        when(asaas.statusCobranca(any())).thenReturn("CONFIRMED"); // cartão aprovado
+        postJson("/api/agendamentos/" + id + "/verificar-pagamento", Map.of(), cliente)
+                .andExpect(status().isOk()).andExpect(jsonPath("$.pago").value(true));
+        // dono também vê pago
+        assertThat(jdbc.queryForObject("select pago from agendamentos where id = ?", Boolean.class, id)).isTrue();
+    }
+
+    @Test
+    void outroClienteNaoConfereOPagamentoDeQuemNaoE() throws Exception {
+        ativarPagamentoOnline();
+        long id = agendadoId("10:00");
+        registrar(slug, "Outro", "outro@pg.test", novoCpf());
+        String outro = login(slug, "outro@pg.test", SENHA);
+        postJson("/api/agendamentos/" + id + "/verificar-pagamento", Map.of(), outro).andExpect(status().isNotFound());
+    }
+
+    @Test
+    void naoCancelaPorFaltaDePagamentoQuemPagouMasOAvisoNaoChegou() throws Exception {
+        ativarPagamentoOnline();
+        long id = agendadoId("10:00");
+        jdbc.update("update agendamentos set criado_em = dateadd('HOUR', -1, criado_em) where id = ?", id);
+        when(asaas.statusCobranca(any())).thenReturn("RECEIVED"); // Pix pago
+
+        Long barbeariaId = barbeariaRepository.findBySlug(slug).orElseThrow().getId();
+        int liberados = TenantContext.executarComo(barbeariaId, pagamentoService::expirarNaoPagos);
+
+        assertThat(liberados).isZero();
+        JsonNodeLike a = new JsonNodeLike(json(getJson("/api/agendamentos/meus", cliente)).get(0));
+        assertThat(a.texto("status")).isEqualTo("AGENDADO");
+        assertThat(a.bool("pago")).isTrue();
+    }
+
+    @Test
+    void comOAsaasForaDoArNaoCancelaNinguem() throws Exception {
+        ativarPagamentoOnline();
+        long id = agendadoId("10:00");
+        jdbc.update("update agendamentos set criado_em = dateadd('HOUR', -1, criado_em) where id = ?", id);
+        when(asaas.statusCobranca(any())).thenThrow(new com.barber.backend.exception.ApiException(
+                org.springframework.http.HttpStatus.BAD_GATEWAY, "fora do ar"));
+
+        Long barbeariaId = barbeariaRepository.findBySlug(slug).orElseThrow().getId();
+        assertThat(TenantContext.executarComo(barbeariaId, pagamentoService::expirarNaoPagos)).isZero();
+        assertThat(json(getJson("/api/agendamentos/meus", cliente)).get(0).get("status").asText()).isEqualTo("AGENDADO");
+    }
+
+    private record JsonNodeLike(com.fasterxml.jackson.databind.JsonNode n) {
+        String texto(String c) { return n.get(c).asText(); }
+        boolean bool(String c) { return n.get(c).asBoolean(); }
     }
 
     @Test

@@ -271,7 +271,7 @@ public class FinanceiroService {
 
         List<Agendamento> todos = agendamentoRepository.findByInicioGreaterThanEqualAndInicioLessThanOrderByInicioAsc(
                 j.inicio.atStartOfDay(), j.fim.atStartOfDay()).stream().filter(a -> a.getBarbeiroId().equals(eu.getId())).toList();
-        List<Agendamento> validos = todos.stream().filter(a -> a.getStatus() != StatusAgendamento.CANCELADO).toList();
+        List<Agendamento> validos = todos.stream().filter(this::contaComoAtendimento).toList();
 
         int[] qtd = new int[j.pontos()];
         BigDecimal[] fat = zeros(j.pontos());
@@ -325,7 +325,7 @@ public class FinanceiroService {
         n.agsTodos = agendamentoRepository.findByInicioGreaterThanEqualAndInicioLessThanOrderByInicioAsc(
                 j.inicio.atStartOfDay(), j.fim.atStartOfDay()).stream()
                 .filter(a -> barbeiroFiltro == null || a.getBarbeiroId().equals(barbeiroFiltro)).toList();
-        n.ags = n.agsTodos.stream().filter(a -> a.getStatus() != StatusAgendamento.CANCELADO).toList();
+        n.ags = n.agsTodos.stream().filter(this::contaComoAtendimento).toList();
         Map<Long, User> barbeiros = userRepository.findAllById(n.ags.stream().map(Agendamento::getBarbeiroId).distinct().toList())
                 .stream().collect(Collectors.toMap(User::getId, Function.identity()));
 
@@ -359,8 +359,16 @@ public class FinanceiroService {
         return n;
     }
 
+    /** Entra na contagem de atendimentos: não cancelado e, se o cliente faltou, só se já tinha pago. */
+    private boolean contaComoAtendimento(Agendamento a) {
+        return a.getStatus() != StatusAgendamento.CANCELADO
+                && !(a.getStatus() == StatusAgendamento.FALTOU && (!a.isPago() || a.getDestinoEstorno() != null));
+    }
+
     private boolean contaComoReceita(Agendamento a) {
-        return a.getStatus() != StatusAgendamento.CANCELADO && (a.isPago() || a.getStatus() == StatusAgendamento.CONCLUIDO);
+        // Dinheiro devolvido ou virado crédito (ex.: falta de quem pagou online) não é receita.
+        return a.getStatus() != StatusAgendamento.CANCELADO && a.getDestinoEstorno() == null
+                && (a.isPago() || a.getStatus() == StatusAgendamento.CONCLUIDO);
     }
 
     /** Já aconteceu: concluído, ou pago e com horário já passado. */

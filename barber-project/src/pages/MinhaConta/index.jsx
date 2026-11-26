@@ -1,8 +1,9 @@
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useBarbearia } from "../../components/BarbeariaLayout";
 import SiteHeader from "../../components/site/SiteHeader";
 import ConfirmButton from "../../components/admin/ConfirmButton";
+import PagamentoEmAndamento from "../../components/site/PagamentoEmAndamento";
 import { Badge, Button, Field } from "../../components/ui";
 import api, { mensagemDeErro } from "../../services/api";
 import { getUsuario, sair } from "../../services/auth";
@@ -10,8 +11,9 @@ import useLista from "../../services/useLista";
 import { hora, preco } from "../../services/formatar";
 import site from "../../components/site/Site.module.css";
 import styles from "./MinhaConta.module.css";
+import { rota } from "../../services/site";
 
-const STATUS = { AGENDADO: "Marcado", CONCLUIDO: "Concluído", CANCELADO: "Cancelado" };
+const STATUS = { AGENDADO: "Marcado", CONCLUIDO: "Concluído", CANCELADO: "Cancelado", FALTOU: "Faltou" };
 
 export default function MinhaConta() {
   const b = useBarbearia();
@@ -28,11 +30,64 @@ export default function MinhaConta() {
     .sort((x, y) => x.inicio.localeCompare(y.inicio));
   const historico = agendamentos.filter((a) => !proximos.includes(a));
 
+  const [erroHistorico, setErroHistorico] = useState("");
+
+  async function limparHistorico() {
+    setErroHistorico("");
+    try {
+      await api.post("/agendamentos/meus/limpar-historico");
+      recarregar();
+    } catch (err) {
+      setErroHistorico(mensagemDeErro(err, "Não foi possível limpar o histórico."));
+    }
+  }
+
+  // Tela "Aguardando pagamento" aberta: { tipo: "corte" | "plano", id?, titulo, link }
+  const [pagando, setPagando] = useState(null);
+
+  const pagarCorte = (a) =>
+    setPagando({ tipo: "corte", id: a.id, titulo: `${a.servicoNome} · ${preco(a.preco)}`, link: a.linkPagamento });
+  const pagarPlano = (ass) =>
+    setPagando({ tipo: "plano", titulo: `Plano ${ass.planoNome} · ${preco(ass.preco)}`, link: ass.linkPagamento });
+
+  async function conferirPagamento(p) {
+    if (p.tipo === "corte") {
+      const r = await api.post(`/agendamentos/${p.id}/verificar-pagamento`);
+      return r.data.pago;
+    }
+    const r = await api.post("/assinatura/verificar-pagamento");
+    return r.status === 200 && r.data?.status === "ATIVA";
+  }
+
+  function fecharPagamento() {
+    setPagando(null);
+    recarregar();
+    recarregarAssinatura();
+  }
+
+  // Ao abrir a Minha conta: confere sozinho no Asaas o que ainda aparece como "aguardando pagamento"
+  // (ex.: a pessoa pagou e fechou o navegador antes da confirmação). Uma vez por visita.
+  const jaConferiu = useRef(false);
+  useEffect(() => {
+    if (jaConferiu.current || carregando) return;
+    const pendentes = (agendamentos || []).filter((a) => a.linkPagamento && !a.pago);
+    const planoPendente = assinatura?.linkPagamento || assinatura?.status === "PENDENTE";
+    if (!pendentes.length && !planoPendente) return;
+    jaConferiu.current = true;
+    Promise.allSettled([
+      ...pendentes.map((a) => api.post(`/agendamentos/${a.id}/verificar-pagamento`)),
+      planoPendente ? api.post("/assinatura/verificar-pagamento") : Promise.resolve(),
+    ]).then(() => {
+      recarregar();
+      recarregarAssinatura();
+    });
+  }, [agendamentos, assinatura, carregando, recarregar, recarregarAssinatura]);
+
   async function assinar(planoId, meioPagamento) {
     setErroPlano("");
     try {
       const res = await api.post(`/planos/${planoId}/assinar`, { meioPagamento });
-      if (res.data.linkPagamento) window.location.href = res.data.linkPagamento;
+      if (res.data.linkPagamento) pagarPlano(res.data);
       else recarregarAssinatura();
     } catch (err) {
       setErroPlano(err?.response?.data?.error || "Não foi possível assinar.");
@@ -59,6 +114,19 @@ export default function MinhaConta() {
     setEscolhendo(null);
     recarregar();
     recarregarCredito();
+  }
+
+  if (pagando) {
+    return (
+      <PagamentoEmAndamento
+        titulo={pagando.titulo}
+        link={pagando.link}
+        verificar={() => conferirPagamento(pagando)}
+        textoContinuar="Voltar para Minha conta"
+        onConfirmado={fecharPagamento}
+        onFechar={fecharPagamento}
+      />
+    );
   }
 
   return (
@@ -94,6 +162,7 @@ export default function MinhaConta() {
           erro={erroPlano}
           onAssinar={assinar}
           onCancelar={cancelarPlano}
+          onPagar={pagarPlano}
         />
 
         {escolhendo && (
@@ -110,7 +179,7 @@ export default function MinhaConta() {
         <section className={styles.section}>
           <header className={styles.head}>
             <h2 className={styles.title}>Próximos horários</h2>
-            <Button as={Link} to={`/${b.slug}/agendar`}>Novo agendamento</Button>
+            <Button as={Link} to={rota(b.slug, "agendar")}>Novo agendamento</Button>
           </header>
 
           {carregando ? (
@@ -141,7 +210,7 @@ export default function MinhaConta() {
                       {a.linkPagamento && (
                         <span className={styles.pending}>
                           Aguardando pagamento{a.pagarAte && ` até ${hora(a.pagarAte.slice(11))}`} ·{" "}
-                          <a href={a.linkPagamento}>Pagar agora</a>
+                          <button type="button" className={styles.linkBotao} onClick={() => pagarCorte(a)}>Pagar agora</button>
                         </span>
                       )}
                       {!a.podeAlterar && (
@@ -150,7 +219,7 @@ export default function MinhaConta() {
                     </div>
                     {a.podeAlterar && (
                       <div className={styles.actions}>
-                        <Link className={styles.action} to={`/${b.slug}/agendar?reagendar=${a.id}`}>Reagendar</Link>
+                        <Link className={styles.action} to={rota(b.slug, `agendar?reagendar=${a.id}`)}>Reagendar</Link>
                         <ConfirmButton label="Cancelar" confirmLabel="Confirmar cancelamento?" onConfirm={() => cancelar(a)} />
                       </div>
                     )}
@@ -165,7 +234,11 @@ export default function MinhaConta() {
           <section className={styles.section}>
             <header className={styles.head}>
               <h2 className={styles.title}>Histórico</h2>
+              {/* Some só para o cliente: a barbearia continua com o registro dos atendimentos */}
+              <ConfirmButton label="Limpar histórico" confirmLabel="Confirmar limpeza do histórico?" onConfirm={limparHistorico} />
             </header>
+            <p className={styles.notaHistorico}>Mostra os últimos 2 meses. Limpar só apaga daqui da sua conta.</p>
+            {erroHistorico && <p className={styles.error} role="alert">{erroHistorico}</p>}
             <ul className={styles.history}>
               {historico.map((a) => (
                 <li key={a.id}>
@@ -216,7 +289,7 @@ function SeusDados({ b, saldo }) {
     try {
       await api.post("/me/excluir", { senha });
       sair();
-      navigate(`/${b.slug}`, { replace: true });
+      navigate(rota(b.slug), { replace: true });
     } catch (err) {
       setErro(mensagemDeErro(err, "Não foi possível excluir a conta."));
     } finally {
@@ -231,7 +304,7 @@ function SeusDados({ b, saldo }) {
       </header>
       <div className={styles.dados}>
         <p className={styles.small}>
-          Veja como seus dados são usados na <Link to={`/${b.slug}/privacidade`}>Política de Privacidade</Link>.
+          Veja como seus dados são usados na <Link to={rota(b.slug, "privacidade")}>Política de Privacidade</Link>.
         </p>
         <div className={styles.dadosAcoes}>
           <Button variant="outline" onClick={baixar}>Baixar meus dados</Button>
@@ -280,8 +353,9 @@ const STATUS_PLANO = {
 };
 
 /** Plano atual do cliente, ou a lista de planos para assinar. */
-function PlanoSecao({ b, assinatura, erro, onAssinar, onCancelar }) {
+function PlanoSecao({ b, assinatura, erro, onAssinar, onCancelar, onPagar }) {
   const ate = (d) => new Date(`${d}T12:00:00`).toLocaleDateString("pt-BR");
+  const [escolhendo, setEscolhendo] = useState(null); // plano em que tocou "Assinar" (mostra Pix ou cartão)
 
   if (assinatura) {
     return (
@@ -302,7 +376,9 @@ function PlanoSecao({ b, assinatura, erro, onAssinar, onCancelar }) {
             <span className={styles.muted}>{assinatura.usosNoMes} de {assinatura.usosPorMes} atendimentos usados este mês</span>
           )}
           {assinatura.linkPagamento && (
-            <span className={styles.pending}><a href={assinatura.linkPagamento}>Pagar a mensalidade</a></span>
+            <span className={styles.pending}>
+              <button type="button" className={styles.linkBotao} onClick={() => onPagar(assinatura)}>Pagar a mensalidade</button>
+            </span>
           )}
           {assinatura.status !== "CANCELADA" && (
             <span style={{ marginTop: 8 }}>
@@ -333,8 +409,15 @@ function PlanoSecao({ b, assinatura, erro, onAssinar, onCancelar }) {
               {p.descricao && <span className={styles.small}>{p.descricao}</span>}
             </div>
             <div className={styles.planPay}>
-              <Button onClick={() => onAssinar(p.id, "PIX")}>Assinar com Pix</Button>
-              <Button variant="outline" onClick={() => onAssinar(p.id, "CARTAO")}>Assinar com cartão</Button>
+              {escolhendo === p.id ? (
+                <>
+                  <span className={styles.small}>Pagar com:</span>
+                  <Button onClick={() => onAssinar(p.id, "PIX")}>Pix</Button>
+                  <Button variant="outline" onClick={() => onAssinar(p.id, "CARTAO")}>Cartão</Button>
+                </>
+              ) : (
+                <Button onClick={() => setEscolhendo(p.id)}>Assinar</Button>
+              )}
             </div>
           </li>
         ))}

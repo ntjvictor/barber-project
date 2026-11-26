@@ -136,6 +136,11 @@ public class ContaAsaasService {
                 .orElse(false);
     }
 
+    /** Ao excluir a barbearia: tira o aviso de pagamento (webhook) que cadastramos na conta Asaas dela. */
+    public void limparAoExcluir(Barbearia b) {
+        apagarAvisoAntigo(b);
+    }
+
     private void apagarAvisoAntigo(Barbearia b) {
         if (b.isAsaasConectado() && b.getAsaasWebhookId() != null) {
             try {

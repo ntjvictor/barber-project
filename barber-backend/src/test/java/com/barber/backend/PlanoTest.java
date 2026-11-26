@@ -244,6 +244,24 @@ class PlanoTest extends ApiTestSupport {
         agendarComPlano(corte, "10:00").andExpect(status().isCreated());
     }
 
+    @Test
+    void planoAtivaPerguntandoAoAsaasSemWebhook() throws Exception {
+        assinar();
+        getJson("/api/assinatura", cliente).andExpect(jsonPath("$.status").value("PENDENTE"));
+
+        String hoje = LocalDate.now(ZoneId.of("America/Sao_Paulo")).toString();
+        when(asaas.cobrancasDaAssinatura("sub_teste")).thenReturn(java.util.List.of(
+                new AsaasClient.CobrancaDetalhe("pay_x1", "CONFIRMED", hoje, new java.math.BigDecimal("120.00"), null)));
+
+        postJson("/api/assinatura/verificar-pagamento", Map.of(), cliente)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.status").value("ATIVA"));
+        // Conferir de novo não registra a mensalidade duas vezes
+        postJson("/api/assinatura/verificar-pagamento", Map.of(), cliente).andExpect(status().isOk());
+        org.assertj.core.api.Assertions.assertThat(jdbc.queryForObject("select count(*) from recebimentos_planos where cobranca_id = 'pay_x1'", Long.class))
+                .isEqualTo(1);
+    }
+
     // ---------- Ajudantes ----------
 
     private long assinar() throws Exception {
@@ -258,6 +276,9 @@ class PlanoTest extends ApiTestSupport {
 
     @org.springframework.beans.factory.annotation.Autowired
     com.barber.backend.repository.BarbeariaRepository barbeariaRepository;
+
+    @org.springframework.beans.factory.annotation.Autowired
+    org.springframework.jdbc.core.JdbcTemplate jdbc;
 
     private long barbeariaId() {
         return barbeariaRepository.findBySlug(slug).orElseThrow().getId();

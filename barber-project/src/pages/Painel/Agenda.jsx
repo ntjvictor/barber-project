@@ -162,9 +162,13 @@ export default function Agenda() {
                     <Badge variant="muted">Cancelado</Badge>
                   ) : (
                     <>
-                      <Badge variant={a.status === "CONCLUIDO" ? "solid" : "outline"}>
-                        {a.status === "CONCLUIDO" ? "Concluído" : "Marcado"}
+                      <Badge variant={a.status === "CONCLUIDO" ? "solid" : a.status === "FALTOU" ? "muted" : "outline"}>
+                        {a.status === "CONCLUIDO" ? "Concluído" : a.status === "FALTOU" ? "Faltou" : "Marcado"}
                       </Badge>
+                      {/* Já acabou e ninguém deu baixa: aparece para o dono em Controle → Pendências */}
+                      {a.status === "AGENDADO" && new Date(a.fim) <= agora && (
+                        <span className={styles.semBaixa}>Sem baixa</span>
+                      )}
                       <Badge variant={a.pago ? "solid" : "muted"}>
                         {a.pago
                           ? a.formaPagamento === "PAGO_ONLINE" ? "Pago online" : a.formaPagamento === "CREDITO" ? "Pago (crédito)" : "Pago"
@@ -193,10 +197,31 @@ export default function Agenda() {
                         Concluir
                       </Button>
                     )}
-                    <button className={ui.rowAction} onClick={() => acao(() => api.put(`/equipe/agendamentos/${a.id}/pago`, { pago: !a.pago }))}>
-                      {a.pago ? "Desfazer pago" : "Marcar pago"}
-                    </button>
-                    {a.status === "AGENDADO" && (
+                    {a.status === "AGENDADO" && comecou && (
+                      a.pago && a.formaPagamento === "PAGO_ONLINE" && getUsuario()?.papel === "DONO" ? (
+                        // Pagou online e faltou: o dono decide se fica com o valor, devolve ou dá crédito
+                        <FaltaPago onMarcar={(destino) => acao(() => api.post(`/equipe/agendamentos/${a.id}/faltou`, { destino }))} />
+                      ) : (
+                        <ConfirmButton
+                          label="Cliente faltou"
+                          confirmLabel="Confirmar falta?"
+                          onConfirm={() => acao(() => api.post(`/equipe/agendamentos/${a.id}/faltou`))}
+                        />
+                      )
+                    )}
+                    {/* Pagamento online é confirmado pelo Asaas: ninguém marca nem desfaz à mão */}
+                    {a.formaPagamento !== "PAGO_ONLINE" && a.status !== "FALTOU" && (
+                      <button className={ui.rowAction} onClick={() => acao(() => api.put(`/equipe/agendamentos/${a.id}/pago`, { pago: !a.pago }))}>
+                        {a.pago ? "Desfazer pago" : "Marcar pago"}
+                      </button>
+                    )}
+                    {a.status === "AGENDADO" && a.pago && a.formaPagamento === "PAGO_ONLINE" ? (
+                      // Corte já pago online: ao cancelar, escolhe o que fazer com o dinheiro
+                      <CancelarPago
+                        dono={getUsuario()?.papel === "DONO"}
+                        onCancelar={(destino) => acao(() => api.post(`/agendamentos/${a.id}/cancelar`, { destino }))}
+                      />
+                    ) : a.status === "AGENDADO" && (
                       <ConfirmButton
                         label="Cancelar"
                         confirmLabel="Confirmar?"
@@ -211,5 +236,71 @@ export default function Agenda() {
         </ol>
       )}
     </>
+  );
+}
+
+/**
+ * Cancelar um corte que o cliente já pagou online.
+ * Dono: escolhe devolver o dinheiro (estorno pelo Asaas) ou dar crédito para o próximo corte.
+ * Barbeiro: só pode dar crédito (devolver dinheiro mexe no caixa: só o dono).
+ */
+function CancelarPago({ dono, onCancelar }) {
+  const [aberto, setAberto] = useState(false);
+
+  if (!aberto) {
+    return (
+      <button type="button" className={`${ui.rowAction} ${ui.rowActionDanger}`} onClick={() => setAberto(true)}>
+        Cancelar
+      </button>
+    );
+  }
+  return (
+    <span className={styles.cancelarPago}>
+      <span className={styles.cancelarPagoTexto}>Já está pago. O que fazer com o dinheiro?</span>
+      {dono && (
+        <button type="button" className={`${ui.rowAction} ${ui.rowActionDanger}`} onClick={() => onCancelar("REEMBOLSO")}>
+          Devolver o dinheiro
+        </button>
+      )}
+      <button type="button" className={`${ui.rowAction} ${ui.rowActionDanger}`} onClick={() => onCancelar("CREDITO")}>
+        Dar crédito
+      </button>
+      <button type="button" className={ui.rowAction} onClick={() => setAberto(false)}>
+        Voltar
+      </button>
+    </span>
+  );
+}
+
+/**
+ * Cliente pagou online e faltou (só o dono vê): decide o que fazer com o dinheiro.
+ * "Ficar com o valor" = a falta custa o corte; ou devolve pelo Asaas; ou vira crédito.
+ */
+function FaltaPago({ onMarcar }) {
+  const [aberto, setAberto] = useState(false);
+
+  if (!aberto) {
+    return (
+      <button type="button" className={`${ui.rowAction} ${ui.rowActionDanger}`} onClick={() => setAberto(true)}>
+        Cliente faltou
+      </button>
+    );
+  }
+  return (
+    <span className={styles.cancelarPago}>
+      <span className={styles.cancelarPagoTexto}>Faltou, mas já tinha pago. E o dinheiro?</span>
+      <button type="button" className={`${ui.rowAction} ${ui.rowActionDanger}`} onClick={() => onMarcar(null)}>
+        Ficar com o valor
+      </button>
+      <button type="button" className={`${ui.rowAction} ${ui.rowActionDanger}`} onClick={() => onMarcar("REEMBOLSO")}>
+        Devolver o dinheiro
+      </button>
+      <button type="button" className={`${ui.rowAction} ${ui.rowActionDanger}`} onClick={() => onMarcar("CREDITO")}>
+        Dar crédito
+      </button>
+      <button type="button" className={ui.rowAction} onClick={() => setAberto(false)}>
+        Voltar
+      </button>
+    </span>
   );
 }

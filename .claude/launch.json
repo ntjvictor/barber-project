@@ -1,0 +1,17 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "plataforma",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "barber-plataforma", "run", "dev"],
+      "port": 5174
+    },
+    {
+      "name": "site",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["--prefix", "barber-project", "run", "dev"],
+      "port": 5173
+    }
+  ]
+}

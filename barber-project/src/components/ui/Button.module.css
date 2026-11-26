@@ -19,8 +19,12 @@
 .lg { padding: 18px 36px; }
 .full { width: 100%; }
 
-.primary { background: var(--color-black); color: var(--color-white); }
-.primary:hover { background: var(--color-gray-700); border-color: var(--color-gray-700); }
+.primary { background: var(--color-accent); border-color: var(--color-accent); color: var(--color-on-accent); }
+.primary:hover {
+  /* um pouco mais claro que a cor de destaque, em qualquer paleta */
+  background: color-mix(in srgb, var(--color-accent) 82%, var(--color-bg));
+  border-color: color-mix(in srgb, var(--color-accent) 82%, var(--color-bg));
+}
 
 .outline { background: transparent; color: var(--color-black); }
 .outline:hover { background: var(--color-black); color: var(--color-white); }

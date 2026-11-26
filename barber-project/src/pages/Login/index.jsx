@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useLayoutEffect, useRef, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import api, { mensagemDeErro } from "../../services/api";
 import { paginaInicial, salvarSessao } from "../../services/auth";
@@ -6,6 +6,7 @@ import { useBarbearia } from "../../components/BarbeariaLayout";
 import { Button, Field } from "../../components/ui";
 import { arquivoUrl } from "../../services/formatar";
 import styles from "./Login.module.css";
+import { rota } from "../../services/site";
 
 /** Entrar e criar conta, na mesma tela (abas). A barbearia vem do endereço (/:slug/login). */
 export default function Login() {
@@ -18,13 +19,29 @@ export default function Login() {
   const [sucesso, setSucesso] = useState("");
   const [loginInicial, setLoginInicial] = useState("");
 
-  const foto = barbearia.fotos?.[0] ? arquivoUrl(barbearia.fotos[0]) : null;
+  // Barrinha embaixo da aba escolhida: mede a aba e desliza até ela (animação no CSS).
+  const abasRef = useRef(null);
+  const [barra, setBarra] = useState(null); // { left, width }
+  useLayoutEffect(() => {
+    const medir = () => {
+      const botao = abasRef.current?.querySelector('[aria-selected="true"]');
+      if (botao) setBarra({ left: botao.offsetLeft, width: botao.offsetWidth });
+    };
+    medir();
+    window.addEventListener("resize", medir);
+    return () => window.removeEventListener("resize", medir);
+  }, [aba]);
+
+  // Fundo do lado escuro: a imagem escolhida no painel. Sem imagem, fica só a cor sólida da paleta.
+  const foto = barbearia.imagemLoginUrl ? arquivoUrl(barbearia.imagemLoginUrl) : null;
 
   return (
     <main className={styles.page}>
-      <aside className={styles.side} style={foto ? { backgroundImage: `url(${foto})` } : undefined}>
+      <aside className={styles.side}>
+        {/* Só a foto fica em P&B; a camada por cima leva a cor da paleta */}
+        {foto && <div className={styles.sideFoto} style={{ backgroundImage: `url(${foto})` }} aria-hidden="true" />}
         <div className={styles.sideShade} />
-        <Link to={`/${barbearia.slug}`} className={styles.sideBrand}>{barbearia.nome}</Link>
+        <Link to={rota(barbearia.slug)} className={styles.sideBrand}>{barbearia.nome}</Link>
         {barbearia.logoUrl && (
           <img className={styles.sideLogo} src={arquivoUrl(barbearia.logoUrl)} alt={`Logo ${barbearia.nome}`} />
         )}
@@ -37,16 +54,20 @@ export default function Login() {
 
       <section className={styles.main}>
         {/* Só no celular: nome pequeno no topo (o bloco escuro some) */}
-        <Link to={`/${barbearia.slug}`} className={styles.mobileBrand}>{barbearia.nome}</Link>
+        <Link to={rota(barbearia.slug)} className={styles.mobileBrand}>{barbearia.nome}</Link>
 
         <div className={styles.box}>
-          <div className={styles.tabs} role="tablist">
+          <div className={styles.tabs} role="tablist" ref={abasRef}>
             <button role="tab" aria-selected={aba === "entrar"} className={aba === "entrar" ? styles.tabOn : ""} onClick={() => setAba("entrar")}>
               Entrar
             </button>
             <button role="tab" aria-selected={aba === "criar"} className={aba === "criar" ? styles.tabOn : ""} onClick={() => setAba("criar")}>
               Criar conta
             </button>
+            {barra && (
+              <span className={styles.tabBarra} aria-hidden="true"
+                    style={{ width: barra.width, transform: `translateX(${barra.left}px)` }} />
+            )}
           </div>
 
           {aba === "entrar" ? (
@@ -105,7 +126,7 @@ function FormEntrar({ loginInicial, sucesso, onEntrou }) {
       <Field label="Senha" name="senha" type="password" autoComplete="current-password" required value={senha} onChange={(e) => setSenha(e.target.value)} />
       {erro && <p className={styles.error}>{erro}</p>}
       <Button type="submit" size="lg" full disabled={enviando}>{enviando ? "Entrando…" : "Entrar"}</Button>
-      <Link to={`/${barbearia.slug}/esqueci-senha`} className={styles.link}>Esqueci minha senha</Link>
+      <Link to={rota(barbearia.slug, "esqueci-senha")} className={styles.link}>Esqueci minha senha</Link>
     </form>
   );
 }
@@ -152,8 +173,8 @@ function FormCriar({ onCriou }) {
         />
         <span>
           Li e aceito os{" "}
-          <Link to={`/${barbearia.slug}/termos`} target="_blank">Termos de Uso</Link> e a{" "}
-          <Link to={`/${barbearia.slug}/privacidade`} target="_blank">Política de Privacidade</Link>.
+          <Link to={rota(barbearia.slug, "termos")} target="_blank">Termos de Uso</Link> e a{" "}
+          <Link to={rota(barbearia.slug, "privacidade")} target="_blank">Política de Privacidade</Link>.
         </span>
       </label>
       {erro && <p className={styles.error}>{erro}</p>}

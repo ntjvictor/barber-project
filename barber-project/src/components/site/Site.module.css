@@ -11,7 +11,7 @@
 .dark {
   background: var(--color-black);
   color: var(--color-white);
-  border-bottom-color: #2a2a2a;
+  border-bottom-color: var(--color-dark-line);
 }
 
 .headerInner {
@@ -176,5 +176,38 @@
   .nav .cta {
     padding: 8px 8px;
     letter-spacing: 0.04em;
+  }
+}
+
+/* Setinha "instalar o app" na barra do topo (plano Mensal + App) */
+.nav .instalarApp {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 6px;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+/* Celular estreito (até 380px): com a setinha de instalar, os itens da barra ficavam apertados
+   e "MINHA CONTA" quebrava em duas linhas. Menos espaço entre eles e nada quebra linha. */
+@media (max-width: 380px) {
+  .nav {
+    gap: var(--space-2);
+  }
+
+  .nav a,
+  .nav button {
+    white-space: nowrap;
+  }
+
+  .nav .instalarApp {
+    padding: 2px;
+  }
+
+  .nav .cta {
+    padding: 10px;
   }
 }

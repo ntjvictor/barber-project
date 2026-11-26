@@ -3,6 +3,7 @@ import { useBarbearia } from "../../components/BarbeariaLayout";
 import SiteHeader from "../../components/site/SiteHeader";
 import site from "../../components/site/Site.module.css";
 import styles from "./Legal.module.css";
+import { rota } from "../../services/site";
 
 /*
  * Termos de Uso e Política de Privacidade (LGPD).
@@ -101,9 +102,9 @@ export function Privacidade() {
       <h2>7. Seus direitos</h2>
       <p>Pela LGPD, você pode a qualquer momento:</p>
       <ul>
-        <li><strong>Ver e baixar seus dados</strong>: em <Link to={`/${b.slug}/minha-conta`}>Minha conta</Link> → "Baixar meus dados".</li>
+        <li><strong>Ver e baixar seus dados</strong>: em <Link to={rota(b.slug, "minha-conta")}>Minha conta</Link> → "Baixar meus dados".</li>
         <li><strong>Corrigir</strong> dados errados: fale com a barbearia.</li>
-        <li><strong>Excluir sua conta</strong>: em <Link to={`/${b.slug}/minha-conta`}>Minha conta</Link> → "Excluir minha conta".</li>
+        <li><strong>Excluir sua conta</strong>: em <Link to={rota(b.slug, "minha-conta")}>Minha conta</Link> → "Excluir minha conta".</li>
         <li>Saber com quem seus dados foram compartilhados, revogar consentimentos e fazer reclamações à ANPD (Autoridade Nacional de Proteção de Dados).</li>
       </ul>
 
@@ -117,7 +118,7 @@ export function Privacidade() {
       <p>Dúvidas ou pedidos sobre seus dados: fale com a {b.nome} <Contato b={b} />.</p>
 
       <p className={styles.rodape}>
-        Veja também os <Link to={`/${b.slug}/termos`}>Termos de Uso</Link>.
+        Veja também os <Link to={rota(b.slug, "termos")}>Termos de Uso</Link>.
       </p>
     </Pagina>
   );
@@ -130,7 +131,7 @@ export function Termos() {
       <p>
         Estes termos valem para quem usa o site da <strong>{b.nome}</strong> para criar uma conta, agendar horários,
         pagar online ou assinar planos. Ao criar sua conta, você concorda com eles e com a{" "}
-        <Link to={`/${b.slug}/privacidade`}>Política de Privacidade</Link>.
+        <Link to={rota(b.slug, "privacidade")}>Política de Privacidade</Link>.
       </p>
 
       <h2>1. Sua conta</h2>

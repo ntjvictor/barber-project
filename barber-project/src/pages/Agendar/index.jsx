@@ -6,8 +6,10 @@ import { Button } from "../../components/ui";
 import api, { mensagemDeErro } from "../../services/api";
 import { arquivoUrl, duracao, hora, preco } from "../../services/formatar";
 import Avatar from "../../components/site/Avatar";
+import PagamentoEmAndamento from "../../components/site/PagamentoEmAndamento";
 import site from "../../components/site/Site.module.css";
 import styles from "./Agendar.module.css";
+import { rota } from "../../services/site";
 
 const ORDEM_JS = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"];
 const DIAS_VISIVEIS = 21;
@@ -41,6 +43,7 @@ export default function Agendar() {
   const [erro, setErro] = useState("");
   const [enviando, setEnviando] = useState(false);
   const [feito, setFeito] = useState(null);
+  const [pagando, setPagando] = useState(null); // agendamento esperando o pagamento online
   const [recarga, setRecarga] = useState(0); // força buscar os horários de novo
   const [precoDia, setPrecoDia] = useState(null); // preço do serviço no dia escolhido (com promoção)
   const [saldo, setSaldo] = useState(0);
@@ -142,9 +145,9 @@ export default function Agendar() {
             meioPagamento: online ? forma : null, // "PIX" ou "CARTAO"
             usarPlano: forma === "PLANO" && planoCobre,
           });
-      // Pix ou cartão: vai direto para a página de pagamento do Asaas, já na forma escolhida.
+      // Pix ou cartão: abre a tela "Aguardando pagamento" (o pagamento abre numa aba nova).
       if (res.data.linkPagamento) {
-        window.location.href = res.data.linkPagamento;
+        setPagando(res.data);
         return;
       }
       setFeito(res.data);
@@ -155,6 +158,23 @@ export default function Agendar() {
     } finally {
       setEnviando(false);
     }
+  }
+
+  if (pagando) {
+    return (
+      <PagamentoEmAndamento
+        titulo={`${pagando.servicoNome} · ${preco(pagando.preco)}`}
+        link={pagando.linkPagamento}
+        verificar={async () => {
+          const r = await api.post(`/agendamentos/${pagando.id}/verificar-pagamento`);
+          if (r.data.pago) setPagando((p) => ({ ...p, ...r.data }));
+          return r.data.pago;
+        }}
+        textoContinuar="Ver meu horário"
+        onConfirmado={() => { setFeito(pagando); setPagando(null); }}
+        onFechar={() => { setFeito(pagando); setPagando(null); }}
+      />
+    );
   }
 
   if (feito) {
@@ -180,8 +200,8 @@ export default function Agendar() {
             </div>
           </dl>
           <div className={styles.doneActions}>
-            <Button as={Link} to={`/${b.slug}/minha-conta`}>Meus agendamentos</Button>
-            <Button as={Link} to={`/${b.slug}`} variant="ghost">Voltar ao início</Button>
+            <Button as={Link} to={rota(b.slug, "minha-conta")}>Meus agendamentos</Button>
+            <Button as={Link} to={rota(b.slug)} variant="ghost">Voltar ao início</Button>
           </div>
         </div>
       </div>
@@ -319,14 +339,24 @@ export default function Agendar() {
                 </label>
                 {b.pagamentoOnline && (
                   <>
+                    {/* Uma opção só; marcada, mostra a escolha Pix ou cartão (sem boleto) */}
                     <label className={styles.payOption}>
-                      <input type="radio" name="forma" checked={forma === "PIX"} onChange={() => setForma("PIX")} />
-                      <span>Pagar agora com Pix <small>Aprovação na hora</small></span>
+                      <input type="radio" name="forma" checked={forma === "PIX" || forma === "CARTAO"}
+                             onChange={() => setForma("PIX")} />
+                      <span>Pagar agora <small>Pix ou cartão</small></span>
                     </label>
-                    <label className={styles.payOption}>
-                      <input type="radio" name="forma" checked={forma === "CARTAO"} onChange={() => setForma("CARTAO")} />
-                      <span>Pagar agora com cartão <small>Crédito</small></span>
-                    </label>
+                    {(forma === "PIX" || forma === "CARTAO") && (
+                      <div className={styles.meios} role="radiogroup" aria-label="Como quer pagar">
+                        <button type="button" role="radio" aria-checked={forma === "PIX"}
+                                className={forma === "PIX" ? styles.meioAtivo : styles.meio} onClick={() => setForma("PIX")}>
+                          Pix <small>aprovação na hora</small>
+                        </button>
+                        <button type="button" role="radio" aria-checked={forma === "CARTAO"}
+                                className={forma === "CARTAO" ? styles.meioAtivo : styles.meio} onClick={() => setForma("CARTAO")}>
+                          Cartão <small>crédito</small>
+                        </button>
+                      </div>
+                    )}
                   </>
                 )}
                 {planoCobre && (

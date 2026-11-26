@@ -5,6 +5,7 @@ import com.barber.backend.dto.agenda.NovoAgendamentoRequest;
 import com.barber.backend.dto.agenda.ProfissionalResponse;
 import com.barber.backend.dto.agenda.ReagendarRequest;
 import com.barber.backend.dto.painel.HorarioDto;
+import com.barber.backend.entity.TipoAtividade;
 import com.barber.backend.entity.*;
 import com.barber.backend.exception.ApiException;
 import com.barber.backend.repository.*;
@@ -46,6 +47,7 @@ public class AgendaService {
     private final com.barber.backend.pagamento.PagamentoService pagamentoService;
     private final PlanoService planoService;
     private final Clock clock;
+    private final AtividadeService atividadeService;
 
     public AgendaService(AgendamentoRepository agendamentoRepository,
                          UserRepository userRepository,
@@ -57,7 +59,9 @@ public class AgendaService {
                          CreditoService creditoService,
                          com.barber.backend.pagamento.PagamentoService pagamentoService,
                          PlanoService planoService,
+                         AtividadeService atividadeService,
                          Clock clock) {
+        this.atividadeService = atividadeService;
         this.agendamentoRepository = agendamentoRepository;
         this.userRepository = userRepository;
         this.servicoRepository = servicoRepository;
@@ -159,10 +163,67 @@ public class AgendaService {
         return respostas(List.of(a), usuario).get(0);
     }
 
-    /** Agendamentos de quem está logado, do mais recente ao mais antigo. */
+    /** No "Minha conta", o histórico (o que já passou) some sozinho depois deste tempo. Só para o cliente. */
+    public static final int MESES_HISTORICO_CLIENTE = 2;
+
+    /**
+     * Agendamentos de quem está logado, do mais recente ao mais antigo.
+     * Os próximos horários sempre aparecem. Do histórico, saem os que o cliente limpou
+     * e os com mais de 2 meses (nada é apagado: o dono e o barbeiro continuam vendo).
+     */
     @Transactional(readOnly = true)
     public List<AgendamentoResponse> meus(AuthUser usuario) {
-        return respostas(agendamentoRepository.findByClienteIdOrderByInicioDesc(usuario.userId()), usuario);
+        LocalDateTime agora = LocalDateTime.now(clock);
+        LocalDateTime limite = agora.minusMonths(MESES_HISTORICO_CLIENTE);
+        List<Agendamento> visiveis = agendamentoRepository.findByClienteIdOrderByInicioDesc(usuario.userId()).stream()
+                .filter(a -> ehProximo(a, agora) || (!a.isOcultoParaCliente() && !a.getInicio().isBefore(limite)))
+                .toList();
+        return respostas(visiveis, usuario);
+    }
+
+    /**
+     * O cliente está na tela "Aguardando pagamento": pergunta ao Asaas se já pagou e devolve o agendamento
+     * (com "pago" atualizado). Não depende do aviso (webhook) do Asaas chegar.
+     */
+    @Transactional
+    public AgendamentoResponse verificarPagamento(AuthUser usuario, Long id) {
+        Agendamento a = buscarVisivel(usuario, id);
+        pagamentoService.conferirNoAsaas(a);
+        return respostas(List.of(a), usuario).get(0);
+    }
+
+    /** "Limpar histórico" do cliente: esconde DELE tudo o que já passou. Devolve quantos sumiram. */
+    @Transactional
+    public int limparHistorico(AuthUser usuario) {
+        LocalDateTime agora = LocalDateTime.now(clock);
+        int n = 0;
+        for (Agendamento a : agendamentoRepository.findByClienteIdOrderByInicioDesc(usuario.userId())) {
+            if (!ehProximo(a, agora) && !a.isOcultoParaCliente()) {
+                a.setOcultoParaCliente(true);
+                n++;
+            }
+        }
+        return n;
+    }
+
+    // ----- Textos do histórico de ações -----
+
+    private String nomeCliente(Agendamento a) {
+        return userRepository.findById(a.getClienteId()).map(User::getName).orElse("cliente");
+    }
+
+    /** "Corte masculino · R$ 45,00 · 27/11 às 09:00" */
+    private String resumo(Agendamento a) {
+        return a.getServicoNome() + " · " + preco(a.getPreco()) + " · " + DIA.format(a.getInicio());
+    }
+
+    private static String preco(java.math.BigDecimal v) {
+        return java.text.NumberFormat.getCurrencyInstance(java.util.Locale.forLanguageTag("pt-BR")).format(v);
+    }
+
+    /** Próximo horário = ainda marcado e não terminou. (Igual à tela "Próximos horários".) */
+    private static boolean ehProximo(Agendamento a, LocalDateTime agora) {
+        return a.getStatus() == StatusAgendamento.AGENDADO && a.getFim().isAfter(agora);
     }
 
     @Transactional
@@ -178,21 +239,44 @@ public class AgendaService {
             pagamentoService.cancelarCobrancaPendente(a); // desistiu antes de pagar
             a.setLinkPagamento(null);
         }
-        estornar(a, destino);
+        estornar(a, destino, usuario);
+        boolean daEquipe = !a.getClienteId().equals(usuario.userId());
+        String oQue = !a.isPago() ? ""
+                : "REEMBOLSO".equals(a.getDestinoEstorno()) ? " e devolveu o dinheiro"
+                : "CREDITO".equals(a.getDestinoEstorno()) ? " e deu " + preco(a.getPreco()) + " de crédito" : "";
+        atividadeService.registrar(usuario, TipoAtividade.CANCELOU,
+                (daEquipe ? "Cancelou o horário de " + nomeCliente(a) : "Cancelou o próprio horário") + oQue + " · " + resumo(a),
+                a.getId(), a.getPreco(), daEquipe && a.isPago());
         return respostas(List.of(a), usuario).get(0);
     }
 
     /**
      * Corte que já estava pago e foi cancelado: o valor vira crédito ou é reembolsado.
      * - Pago com crédito: o crédito sempre volta.
-     * - Pago online: segue a regra da barbearia (ou a escolha do cliente, se a regra deixar).
+     * - Pago online, cancelado pela EQUIPE: o dono escolhe (devolver o dinheiro ou dar crédito);
+     *   o barbeiro só pode dar crédito (devolver dinheiro mexe no caixa: só o dono).
+     * - Pago online, cancelado pelo CLIENTE: segue a regra da barbearia (ou a escolha dele, se a regra deixar).
      */
-    private void estornar(Agendamento a, String destino) {
+    private void estornar(Agendamento a, String destino, AuthUser usuario) {
         if (!a.isPago()) return;
         if (a.getFormaPagamento() != FormaPagamento.CREDITO && a.getFormaPagamento() != FormaPagamento.PAGO_ONLINE) return;
 
+        boolean equipe = !a.getClienteId().equals(usuario.userId())
+                && (usuario.papel() == Papel.DONO || usuario.papel() == Papel.BARBEIRO);
+
         String escolha;
         if (a.getFormaPagamento() == FormaPagamento.CREDITO) {
+            escolha = "CREDITO";
+        } else if (equipe && usuario.papel() == Papel.DONO) {
+            if (!"CREDITO".equals(destino) && !"REEMBOLSO".equals(destino)) {
+                throw ApiException.invalido("Escolha: devolver o dinheiro ao cliente ou dar crédito.");
+            }
+            escolha = destino;
+        } else if (equipe) {
+            if ("REEMBOLSO".equals(destino)) {
+                throw new ApiException(org.springframework.http.HttpStatus.FORBIDDEN,
+                        "Só o dono pode devolver o dinheiro. Cancele dando crédito ou peça ao dono.");
+            }
             escolha = "CREDITO";
         } else {
             escolha = switch (barbeariaAtual().getPoliticaCancelamentoPago()) {
@@ -233,9 +317,13 @@ public class AgendaService {
         int duracao = (int) Duration.between(a.getInicio(), a.getFim()).toMinutes();
         exigirHorarioLivre(duracao, barbeiro.getId(), req.inicio(), a.getId());
 
+        String antes = DIA.format(a.getInicio());
         a.setBarbeiroId(barbeiro.getId());
         a.setInicio(req.inicio());
         a.setFim(req.inicio().plusMinutes(duracao));
+        atividadeService.registrar(usuario, TipoAtividade.REAGENDOU,
+                "Reagendou " + nomeCliente(a) + " de " + antes + " para " + DIA.format(a.getInicio())
+                        + " com " + barbeiro.getName() + " · " + a.getServicoNome(), a.getId(), a.getPreco(), false);
         return respostas(List.of(a), usuario).get(0);
     }
 
@@ -263,6 +351,52 @@ public class AgendaService {
             throw ApiException.invalido("Este atendimento ainda não começou.");
         }
         a.setStatus(StatusAgendamento.CONCLUIDO);
+        atividadeService.registrar(usuario, TipoAtividade.CONCLUIU, "Concluiu o atendimento de " + nomeCliente(a) + " · " + resumo(a),
+                a.getId(), a.getPreco(), false);
+        return respostas(List.of(a), usuario).get(0);
+    }
+
+    /**
+     * Depois do horário: o cliente não apareceu (sem comissão, fora do faturamento se não pagou).
+     * Se ele já tinha pago online, o DONO escolhe o que fazer com o dinheiro:
+     *  - destino vazio: a barbearia fica com o valor (a falta "custa" o corte);
+     *  - REEMBOLSO: devolve pelo Asaas;  - CREDITO: vira saldo para o próximo corte.
+     * O barbeiro só marca a falta (o valor fica com a barbearia).
+     */
+    @Transactional
+    public AgendamentoResponse marcarFalta(AuthUser usuario, Long id, String destino) {
+        Agendamento a = buscarDaEquipe(usuario, id);
+        if (a.getStatus() != StatusAgendamento.AGENDADO) {
+            throw ApiException.invalido("Só dá para marcar falta num agendamento que está marcado.");
+        }
+        if (a.getInicio().isAfter(LocalDateTime.now(clock))) {
+            throw ApiException.invalido("Este atendimento ainda não começou.");
+        }
+        boolean querDevolver = "REEMBOLSO".equals(destino) || "CREDITO".equals(destino);
+        if (querDevolver && usuario.papel() != Papel.DONO) {
+            throw new ApiException(org.springframework.http.HttpStatus.FORBIDDEN,
+                    "Só o dono decide devolver o dinheiro ou dar crédito. Marque só a falta.");
+        }
+        if (querDevolver && !(a.isPago() && a.getFormaPagamento() == FormaPagamento.PAGO_ONLINE)) {
+            throw ApiException.invalido("Só dá para devolver ou dar crédito de um corte que foi pago online.");
+        }
+
+        a.setStatus(StatusAgendamento.FALTOU);
+        String oQue = "";
+        if ("CREDITO".equals(destino)) {
+            a.setDestinoEstorno("CREDITO");
+            creditoService.lancar(a.getClienteId(), a.getPreco(),
+                    "Falta em " + a.getServicoNome() + " (" + DIA.format(a.getInicio()) + ")", a.getId());
+            oQue = " e deu " + preco(a.getPreco()) + " de crédito";
+        } else if ("REEMBOLSO".equals(destino)) {
+            a.setDestinoEstorno("REEMBOLSO");
+            pagamentoService.reembolsar(a); // devolve pelo Asaas (Pix/cartão)
+            oQue = " e devolveu o dinheiro";
+        } else if (a.isPago() && a.getFormaPagamento() == FormaPagamento.PAGO_ONLINE) {
+            oQue = " (a barbearia ficou com o valor pago online)";
+        }
+        atividadeService.registrar(usuario, TipoAtividade.FALTA, "Marcou que " + nomeCliente(a) + " faltou" + oQue + " · " + resumo(a),
+                a.getId(), a.getPreco(), false);
         return respostas(List.of(a), usuario).get(0);
     }
 
@@ -272,8 +406,19 @@ public class AgendaService {
         if (a.getStatus() == StatusAgendamento.CANCELADO) {
             throw ApiException.invalido("Agendamento cancelado não pode ser marcado como pago.");
         }
+        // Pagamento online vem confirmado pelo Asaas: ninguém marca nem desfaz à mão.
+        if (a.getFormaPagamento() == FormaPagamento.PAGO_ONLINE) {
+            throw ApiException.invalido("Pagamento online é confirmado pelo sistema de pagamento e não pode ser alterado à mão.");
+        }
+        boolean mudou = a.isPago() != pago;
         a.setPago(pago);
         a.setPagoEm(pago ? Instant.now(clock) : null);
+        if (mudou) {
+            // Desfazer "pago" é o ponto onde o dinheiro pode sumir: aparece em destaque para o dono.
+            atividadeService.registrar(usuario, pago ? TipoAtividade.MARCOU_PAGO : TipoAtividade.DESFEZ_PAGO,
+                    (pago ? "Marcou como pago o corte de " : "DESFEZ o pago do corte de ") + nomeCliente(a) + " · " + resumo(a),
+                    a.getId(), a.getPreco(), !pago);
+        }
         return respostas(List.of(a), usuario).get(0);
     }
 

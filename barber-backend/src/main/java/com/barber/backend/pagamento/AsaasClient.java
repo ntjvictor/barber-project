@@ -220,6 +220,35 @@ public class AsaasClient {
     public record Cobranca(String id, String linkPagamento) {
     }
 
+    // ---------- Conferir pagamento direto no Asaas (não depende só do aviso/webhook) ----------
+
+    /** Situações em que o dinheiro foi pago (cartão aprovado ou Pix recebido). */
+    public static boolean paga(String status) {
+        return "RECEIVED".equals(status) || "CONFIRMED".equals(status) || "RECEIVED_IN_CASH".equals(status);
+    }
+
+    /** Situação de uma cobrança no Asaas: PENDING, RECEIVED, CONFIRMED, OVERDUE... */
+    public String statusCobranca(String cobrancaId) {
+        Resposta r = chamar(() -> http.get().uri("/payments/{id}", cobrancaId).header("access_token", chave())
+                .retrieve().body(Resposta.class));
+        return r == null ? null : r.status();
+    }
+
+    /** As mensalidades (cobranças) de uma assinatura. */
+    public java.util.List<CobrancaDetalhe> cobrancasDaAssinatura(String assinaturaId) {
+        ListaDetalhe l = chamar(() -> http.get().uri("/subscriptions/{id}/payments", assinaturaId).header("access_token", chave())
+                .retrieve().body(ListaDetalhe.class));
+        return l == null || l.data() == null ? java.util.List.of() : l.data();
+    }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    public record CobrancaDetalhe(String id, String status, String dueDate, BigDecimal value, String invoiceUrl) {
+    }
+
+    @JsonIgnoreProperties(ignoreUnknown = true)
+    record ListaDetalhe(java.util.List<CobrancaDetalhe> data) {
+    }
+
     @JsonIgnoreProperties(ignoreUnknown = true)
     record Lista(java.util.List<Resposta> data) {
     }

@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
+import { Navigate, NavLink, Outlet, useLocation, useNavigate } from "react-router-dom";
 import { useBarbearia } from "../BarbeariaLayout";
 import { getUsuario, sair } from "../../services/auth";
 import styles from "./AdminLayout.module.css";
+import { rota } from "../../services/site";
 
 const PAPEL = { DONO: "Proprietário", BARBEIRO: "Barbeiro" };
 
@@ -11,6 +12,7 @@ const MENU = [
   { to: "inicio", label: "Visão geral", dono: true },
   { to: "agenda", label: "Agenda" },
   { to: "financeiro", label: "Financeiro", dono: true },
+  { to: "controle", label: "Controle", dono: true },
   { to: "desempenho", label: "Meu desempenho", barbeiro: true },
   { to: "servicos", label: "Serviços", dono: true },
   { to: "barbeiros", label: "Barbeiros", dono: true },
@@ -36,12 +38,20 @@ export default function AdminLayout() {
     setMenuAberto(false);
   }, [location.pathname]);
 
+  // Segunda trava (a primeira é o RequireAuth): só dono ou barbeiro DESTA barbearia vê o painel.
+  // O backend também recusa qualquer dado do painel para quem não é da equipe.
+  const daEquipe = (usuario?.papel === "DONO" || usuario?.papel === "BARBEIRO")
+    && usuario?.barbearia?.slug === barbearia.slug;
+  if (!daEquipe) {
+    return <Navigate to={rota(barbearia.slug, "login")} replace />;
+  }
+
   const itens = MENU.filter((item) => (!item.dono || ehDono) && (!item.barbeiro || !ehDono));
   const atual = itens.find((item) => location.pathname.endsWith(`/admin/${item.to}`));
 
   function handleSair() {
     sair();
-    navigate(`/${barbearia.slug}`, { replace: true });
+    navigate(rota(barbearia.slug), { replace: true });
   }
 
   return (
@@ -69,7 +79,7 @@ export default function AdminLayout() {
           {itens.map((item, i) => (
             <NavLink
               key={item.to}
-              to={`/${barbearia.slug}/admin/${item.to}`}
+              to={rota(barbearia.slug, `admin/${item.to}`)}
               className={({ isActive }) => `${styles.navItem} ${isActive ? styles.active : ""}`}
             >
               <span className={styles.navIndex}>{String(i + 1).padStart(2, "0")}</span>
@@ -79,7 +89,7 @@ export default function AdminLayout() {
         </nav>
 
         <div className={styles.footer}>
-          <a className={styles.footerLink} href={`/${barbearia.slug}`} target="_blank" rel="noreferrer">
+          <a className={styles.footerLink} href={rota(barbearia.slug)} target="_blank" rel="noreferrer">
             Ver site ↗
           </a>
           <div className={styles.user}>

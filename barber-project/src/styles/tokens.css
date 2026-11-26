@@ -15,6 +15,27 @@
   --color-danger: #8b1e1e;     /* único tom fora do P&B: só para erros */
 
   --color-bg: #efeeea;         /* fundo levemente acinzentado, em vez de branco puro */
+
+  /* Partes escuras (topo, rodapé, menu do painel, resumo do agendamento).
+     --color-dark nunca é invertida: os blocos escuros trocam --color-black/--color-white
+     e usam estas para saber a cor "de verdade". */
+  --color-dark: #0a0a0a;
+  --color-dark-raised: #141414;   /* caixas um pouco mais claras dentro do escuro */
+  --color-dark-line: #333333;     /* linhas e bordas no escuro */
+  --color-on-dark-strong: #ffffff;
+  --color-on-dark: #f2f1ee;       /* texto no escuro */
+  --color-on-dark-soft: #cfcdc8;
+  --color-on-dark-muted: #a9a7a2;
+  --color-on-dark-dim: #8f8d88;
+  --color-on-dark-faint: #5c5a56;
+
+  /* Destaques da paleta (ver src/services/paletas.js) */
+  --color-hero-label: #9a9893;      /* rótulo pequeno do topo ("Barbearia") */
+  --color-hero-button: #ffffff;     /* botão "Agendar horário" no fundo escuro */
+  --color-on-hero-button: #0a0a0a;
+  --color-accent: #0a0a0a;          /* botão principal no fundo claro */
+  --color-on-accent: #ffffff;
+  --color-accent-text: #0a0a0a;     /* preços e links de destaque no fundo claro */
   --color-text: var(--color-black);
   --color-text-muted: var(--color-gray-500);
   --color-border: var(--color-gray-300);
@@ -22,6 +43,7 @@
   /* Tipografia */
   --font-display: "Bodoni Moda", "Didot", "Times New Roman", serif;
   --font-body: "Manrope Variable", "Manrope", system-ui, -apple-system, sans-serif;
+  --font-apresentacao: "Montserrat", "Manrope Variable", sans-serif; /* apresentação da Home */
 
   --text-xs: 0.75rem;    /* 12px */
   --text-sm: 0.875rem;   /* 14px */

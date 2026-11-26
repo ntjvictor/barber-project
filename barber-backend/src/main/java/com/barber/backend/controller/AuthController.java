@@ -40,7 +40,7 @@ public class AuthController {
 
     @PostMapping("/login")
     public LoginResponse login(@PathVariable String slug, @Valid @RequestBody LoginRequest req) {
-        Barbearia b = barbeariaService.buscarAtiva(slug);
+        Barbearia b = barbeariaService.buscarParaLogin(slug); // explica se está em análise ou suspensa
         return TenantContext.executarComo(b.getId(), () -> authService.login(b, req));
     }
 

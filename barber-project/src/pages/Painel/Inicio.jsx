@@ -5,6 +5,7 @@ import { Stat } from "../../components/ui";
 import { getUsuario } from "../../services/auth";
 import useLista from "../../services/useLista";
 import styles from "./Inicio.module.css";
+import { rota } from "../../services/site";
 
 function saudacao() {
   const h = new Date().getHours();
@@ -29,7 +30,8 @@ export default function Inicio() {
 function VisaoDono() {
   const barbearia = useBarbearia();
   const { dados: resumo, carregando } = useLista("/painel/resumo", null);
-  const base = `/${barbearia.slug}/admin`;
+  const { dados: pendencias } = useLista("/painel/controle/pendencias", null);
+  const base = rota(barbearia.slug, "admin");
 
   if (carregando || !resumo) return <p className={styles.loading}>Carregando…</p>;
 
@@ -43,6 +45,16 @@ function VisaoDono() {
 
   return (
     <>
+      {pendencias?.total > 0 && (
+        <Link className={styles.alertaPendencias} to={`${base}/controle`}>
+          <strong>{pendencias.total} horário{pendencias.total > 1 ? "s" : ""} sem baixa</strong>
+          <span>
+            Já passaram e ninguém marcou como concluído, pago ou "faltou"
+            ({pendencias.porBarbeiro.map((b) => `${b.barbeiro}: ${b.quantidade}`).join(", ")}). Ver em Controle →
+          </span>
+        </Link>
+      )}
+
       <div className={styles.stats}>
         <Stat label="Serviços ativos" value={resumo.servicosAtivos} />
         <Stat label="Barbeiros" value={resumo.barbeirosAtivos} />

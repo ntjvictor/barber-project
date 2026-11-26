@@ -143,3 +143,122 @@
   font-size: 0.95em;
   color: var(--color-text);
 }
+
+
+/* ---------- Cores do site (paletas) ---------- */
+.paletas {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: var(--space-3);
+}
+
+.paleta {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: var(--space-3);
+  border: var(--border);
+  border-radius: var(--radius);
+  background: var(--color-white);
+  color: var(--color-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: border-color var(--duration) var(--ease);
+}
+
+.paleta:hover {
+  border-color: var(--color-gray-500);
+}
+
+.paletaAtiva,
+.paletaAtiva:hover {
+  border: 2px solid var(--color-black);
+  padding: calc(var(--space-3) - 1px);
+}
+
+.amostra {
+  display: flex;
+  width: 100%;
+  height: 36px;
+  margin-bottom: var(--space-2);
+  border: 1px solid var(--color-gray-100);
+}
+
+.amostra span {
+  flex: 1;
+}
+
+.amostra span:first-child {
+  flex: 2;
+}
+
+.paletaNome {
+  font-weight: 600;
+  font-size: var(--text-sm);
+}
+
+.paletaDescricao,
+.paletaMarca {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.paletaMarca {
+  margin-top: var(--space-1);
+  color: var(--color-text);
+  font-weight: 600;
+}
+
+
+/* ---------- Imagens de fundo (topo da Home e tela de entrar) ---------- */
+.fundos {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: var(--space-6);
+}
+
+.fundo {
+  display: grid;
+  gap: var(--space-3);
+}
+
+.fundoTitulo {
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+/* Prévia com o MESMO tratamento do site: foto P&B + camada na cor escura da paleta */
+.fundoPrevia {
+  position: relative;
+  display: flex;
+  align-items: flex-end;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background: var(--color-dark);
+  border: var(--border);
+}
+
+.fundoFoto {
+  position: absolute;
+  inset: 0;
+  background: center / cover no-repeat;
+  filter: grayscale(1) contrast(1.1);
+}
+
+.fundoCamada {
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--color-dark) 62%, transparent);
+}
+
+.fundoTexto {
+  position: relative;
+  padding: var(--space-4);
+  font-family: var(--font-display);
+  font-size: var(--text-xl);
+  color: var(--color-on-dark-strong);
+}

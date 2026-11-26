@@ -58,6 +58,27 @@ public class AgendaController {
         return agendaService.meus(usuario);
     }
 
+    /** Tela "Aguardando pagamento": confere no Asaas se o corte já foi pago. */
+    @PostMapping("/agendamentos/{id}/verificar-pagamento")
+    public AgendamentoResponse verificarPagamento(@AuthenticationPrincipal AuthUser usuario, @PathVariable Long id) {
+        return agendaService.verificarPagamento(usuario, id);
+    }
+
+    /** Tela "Aguardando pagamento" do plano: confere no Asaas se a mensalidade já foi paga. */
+    @PostMapping("/assinatura/verificar-pagamento")
+    public org.springframework.http.ResponseEntity<com.barber.backend.dto.promo.AssinaturaResponse> verificarAssinatura(
+            @AuthenticationPrincipal AuthUser usuario) {
+        return planoService.conferirMinha(usuario)
+                .map(org.springframework.http.ResponseEntity::ok)
+                .orElse(org.springframework.http.ResponseEntity.noContent().build());
+    }
+
+    /** O cliente limpa o histórico da "Minha conta" (só some para ele; o dono e o barbeiro continuam vendo). */
+    @PostMapping("/agendamentos/meus/limpar-historico")
+    public java.util.Map<String, Integer> limparHistorico(@AuthenticationPrincipal AuthUser usuario) {
+        return java.util.Map.of("removidos", agendaService.limparHistorico(usuario));
+    }
+
     @PostMapping("/agendamentos/{id}/cancelar")
     public AgendamentoResponse cancelar(@AuthenticationPrincipal AuthUser usuario, @PathVariable Long id,
                                         @RequestBody(required = false) CancelarRequest req) {

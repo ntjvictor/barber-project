@@ -36,6 +36,7 @@ public class SecurityConfig {
                                            JwtService jwtService,
                                            com.barber.backend.repository.UserRepository userRepository,
                                            com.barber.backend.repository.SuperAdminRepository superAdminRepository,
+                                           com.barber.backend.repository.BarbeariaRepository barbeariaRepository,
                                            ObjectMapper objectMapper) throws Exception {
         http
                 .csrf(csrf -> csrf.disable())
@@ -62,7 +63,7 @@ public class SecurityConfig {
                                 responderErro(res, objectMapper, HttpServletResponse.SC_FORBIDDEN,
                                         "Você não tem permissão para fazer isso."))
                 )
-                .addFilterBefore(new JwtAuthFilter(jwtService, userRepository, superAdminRepository), UsernamePasswordAuthenticationFilter.class)
+                .addFilterBefore(new JwtAuthFilter(jwtService, userRepository, superAdminRepository, barbeariaRepository), UsernamePasswordAuthenticationFilter.class)
                 .httpBasic(httpBasic -> httpBasic.disable())
                 .formLogin(form -> form.disable());
 
@@ -78,8 +79,8 @@ public class SecurityConfig {
     }
 
     @Bean
-    public CorsConfigurationSource corsConfigurationSource() {
-        CorsConfiguration config = new CorsConfiguration();
+    public CorsConfigurationSource corsConfigurationSource(com.barber.backend.repository.BarbeariaRepository barbeariaRepository) {
+        CorsConfiguration config = new CorsDominiosProprios(barbeariaRepository);
         config.setAllowedOrigins(allowedOrigins);
         config.setAllowedMethods(List.of("GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"));
         config.setAllowedHeaders(List.of("*"));

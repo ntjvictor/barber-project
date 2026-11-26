@@ -4,6 +4,7 @@ import api, { mensagemDeErro } from "../../services/api";
 import { useBarbearia } from "../../components/BarbeariaLayout";
 import { Button, Field } from "../../components/ui";
 import styles from "./Senha.module.css";
+import { rota } from "../../services/site";
 
 export default function RedefinirSenha() {
   const barbearia = useBarbearia();
@@ -71,7 +72,7 @@ export default function RedefinirSenha() {
           </form>
         )}
 
-        <Link className={styles.link} to={`/${barbearia.slug}/login`}>
+        <Link className={styles.link} to={rota(barbearia.slug, "login")}>
           Ir para o login
         </Link>
       </div>

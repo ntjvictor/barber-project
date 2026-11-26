@@ -9,6 +9,8 @@ import { UploadButton, enviarImagem } from "../../components/admin/Upload";
 import ui from "../../components/admin/admin.module.css";
 import styles from "./Barbearia.module.css";
 import ContaAsaas from "./ContaAsaas";
+import { rota } from "../../services/site";
+import { PALETAS, aplicarPaleta } from "../../services/paletas";
 
 const PRAZOS = [
   [0, "Até o horário marcado"],
@@ -51,6 +53,14 @@ export default function Barbearia() {
     api.get("/painel/asaas").then((res) => setConta(res.data)).catch(() => setConta(null));
   }, []);
 
+  // Prévia: a paleta clicada já pinta a tela. Se sair sem salvar, volta para a paleta salva.
+  const paletaSalva = barbearia.paleta;
+  const paletaEscolhida = form?.paleta;
+  useEffect(() => {
+    if (paletaEscolhida) aplicarPaleta(paletaEscolhida);
+  }, [paletaEscolhida]);
+  useEffect(() => () => aplicarPaleta(paletaSalva), [paletaSalva]);
+
   useEffect(() => {
     if (dados) {
       setForm({
@@ -63,6 +73,7 @@ export default function Barbearia() {
         instagram: dados.instagram || "",
         email: dados.email || "",
         fotos: dados.fotos || [],
+        paleta: dados.paleta || "CLASSICO",
       });
     }
   }, [dados]);
@@ -88,6 +99,9 @@ export default function Barbearia() {
       if (onde === "logo") {
         const url = await enviarImagem(arquivos[0]);
         setForm((f) => ({ ...f, logoUrl: url }));
+      } else if (onde === "topo" || onde === "login") {
+        const url = await enviarImagem(arquivos[0]);
+        setForm((f) => ({ ...f, [onde === "topo" ? "imagemTopoUrl" : "imagemLoginUrl"]: url }));
       } else {
         const espaco = MAX_FOTOS - form.fotos.length;
         const urls = [];
@@ -128,7 +142,7 @@ export default function Barbearia() {
         title="Barbearia"
         description="Estas informações aparecem no site da barbearia."
         action={
-          <a className={ui.rowAction} href={`/${barbearia.slug}`} target="_blank" rel="noreferrer">
+          <a className={ui.rowAction} href={rota(barbearia.slug)} target="_blank" rel="noreferrer">
             Ver site ↗
           </a>
         }
@@ -166,6 +180,78 @@ export default function Barbearia() {
             hint={`Uma ou duas frases que aparecem no topo do site, embaixo da logo. ${form.apresentacao.length} de 240.`}
             placeholder="Ex.: Corte clássico, barba na navalha e um bom café, no centro de BH desde 2025."
           />
+        </div>
+      </section>
+
+      <section className={ui.section}>
+        <div>
+          <h2 className={ui.sectionTitle}>Cores do site</h2>
+          <p className={ui.sectionHint}>
+            Clique para ver como fica. O site só muda depois de salvar.
+          </p>
+        </div>
+        <div className={ui.sectionBody}>
+          <div className={styles.paletas} role="radiogroup" aria-label="Paleta de cores do site">
+            {PALETAS.map((p) => {
+              const ativa = form.paleta === p.codigo;
+              return (
+                <button
+                  key={p.codigo}
+                  type="button"
+                  role="radio"
+                  aria-checked={ativa}
+                  className={`${styles.paleta} ${ativa ? styles.paletaAtiva : ""}`}
+                  onClick={() => { setMensagem({ ok: "", erro: "" }); setForm((f) => ({ ...f, paleta: p.codigo })); }}
+                >
+                  <span className={styles.amostra} aria-hidden="true">
+                    {p.amostra.map((cor, i) => <span key={i} style={{ background: cor }} />)}
+                  </span>
+                  <span className={styles.paletaNome}>{p.nome}</span>
+                  <span className={styles.paletaDescricao}>{p.descricao}</span>
+                  {ativa && <span className={styles.paletaMarca}>✓ Escolhida</span>}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      </section>
+
+      <section className={ui.section}>
+        <div>
+          <h2 className={ui.sectionTitle}>Imagens de fundo</h2>
+          <p className={ui.sectionHint}>
+            Para combinar com o site, a imagem fica em preto e branco com a cor da sua paleta por cima.
+            A prévia já mostra como vai ficar.
+          </p>
+        </div>
+        <div className={ui.sectionBody}>
+          <div className={styles.fundos}>
+            {[
+              { onde: "topo", campo: "imagemTopoUrl", titulo: "Topo da página inicial", padrao: "Sem imagem: fundo na cor sólida da paleta." },
+              { onde: "login", campo: "imagemLoginUrl", titulo: "Tela de entrar", padrao: "Sem imagem: fundo na cor sólida da paleta." },
+            ].map(({ onde, campo, titulo, padrao }) => (
+              <div key={onde} className={styles.fundo}>
+                <span className={styles.fundoTitulo}>{titulo}</span>
+                <div className={styles.fundoPrevia}>
+                  {form[campo] && (
+                    <span className={styles.fundoFoto} style={{ backgroundImage: `url(${arquivoUrl(form[campo])})` }} />
+                  )}
+                  <span className={styles.fundoCamada} />
+                  <span className={styles.fundoTexto}>{form.nome}</span>
+                </div>
+                <div className={styles.logoActions}>
+                  <UploadButton label={form[campo] ? "Trocar imagem" : "Enviar imagem"} disabled={enviando}
+                                onFiles={(f) => upload(f, onde)} />
+                  {form[campo] && (
+                    <button type="button" className={ui.rowAction} onClick={() => setForm((f) => ({ ...f, [campo]: null }))}>
+                      Remover
+                    </button>
+                  )}
+                  <span className={styles.hint}>{form[campo] ? "Imagem deitada (horizontal) fica melhor. Até 5 MB." : padrao}</span>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </section>
 

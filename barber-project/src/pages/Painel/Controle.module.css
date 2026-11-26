@@ -1,0 +1,243 @@
+.mudo {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.tudoCerto,
+.alerta {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  margin: 0 0 var(--space-4);
+  font-weight: 600;
+}
+
+.alerta {
+  color: var(--color-danger);
+}
+
+/* Pendências por barbeiro */
+.lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-2);
+}
+
+.cartao {
+  border: var(--border);
+  background: var(--color-white);
+}
+
+.cartaoTopo {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+  padding: var(--space-3) var(--space-4);
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.cartaoTopo span {
+  color: var(--color-text-muted);
+  font-size: var(--text-sm);
+}
+
+.ver {
+  margin-left: auto;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+
+.itens {
+  list-style: none;
+  margin: 0;
+  padding: 0 var(--space-4) var(--space-3);
+}
+
+.itens li {
+  display: grid;
+  grid-template-columns: 120px 1fr 1.2fr 1fr;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--color-gray-100);
+  font-size: var(--text-sm);
+}
+
+/* Caixa do dia */
+.data {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+  font-size: var(--text-sm);
+}
+
+.data input,
+.filtros select {
+  font: inherit;
+  font-size: var(--text-sm);
+  padding: var(--space-2) var(--space-3);
+  border: var(--border);
+  background: var(--color-white);
+  color: var(--color-text);
+}
+
+.totais {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.totais > div {
+  display: grid;
+  gap: var(--space-1);
+  padding: var(--space-4);
+  border: var(--border);
+  background: var(--color-white);
+}
+
+.totais span {
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.totais strong {
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: var(--text-xl);
+}
+
+.totalAlerta strong {
+  color: var(--color-danger);
+  font-weight: 700;
+}
+
+/* Caixa por barbeiro: cartões com as informações em grade que quebra linha sozinha */
+.barbeiros {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: var(--space-3);
+}
+
+.barbeiroCaixa {
+  padding: var(--space-4);
+  border: var(--border);
+  background: var(--color-white);
+}
+
+.barbeiroNome {
+  display: block;
+  margin-bottom: var(--space-3);
+}
+
+.numerosBarbeiro {
+  margin: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(110px, 1fr));
+  gap: var(--space-3) var(--space-4);
+}
+
+.numerosBarbeiro dt {
+  font-size: var(--text-xs);
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-text-muted);
+}
+
+.numerosBarbeiro dd {
+  margin: 2px 0 0;
+  font-size: var(--text-sm);
+}
+
+.numerosBarbeiro small {
+  color: var(--color-text-muted);
+}
+
+.destaque dd {
+  font-weight: 700;
+}
+
+.itemAlerta dt,
+.itemAlerta dd {
+  color: var(--color-danger);
+  font-weight: 700;
+}
+
+/* Histórico de ações */
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+  margin-bottom: var(--space-4);
+}
+
+.checkbox {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-size: var(--text-sm);
+  cursor: pointer;
+}
+
+.historico {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.historico li {
+  display: grid;
+  grid-template-columns: 110px 180px 1fr;
+  gap: var(--space-3);
+  padding: var(--space-3) var(--space-2);
+  border-bottom: 1px solid var(--color-gray-100);
+  font-size: var(--text-sm);
+}
+
+.quando {
+  color: var(--color-text-muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.autor small {
+  color: var(--color-text-muted);
+}
+
+.risco {
+  border-left: 3px solid var(--color-danger);
+  background: color-mix(in srgb, var(--color-danger) 6%, transparent);
+}
+
+.risco .descricao {
+  color: var(--color-danger);
+  font-weight: 600;
+}
+
+.descricao svg {
+  vertical-align: -2px;
+}
+
+@media (max-width: 700px) {
+  .totais {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .itens li,
+  .historico li {
+    grid-template-columns: 1fr;
+    gap: 2px;
+  }
+}

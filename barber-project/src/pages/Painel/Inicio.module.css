@@ -128,3 +128,21 @@
 .finance .noteTitle {
   margin: 0;
 }
+
+/* Aviso de horários sem baixa (leva para Controle) */
+.alertaPendencias {
+  display: grid;
+  gap: var(--space-1);
+  margin-bottom: var(--space-8);
+  padding: var(--space-4) var(--space-6);
+  border: 1px solid var(--color-danger);
+  border-left-width: 4px;
+  color: var(--color-danger);
+  text-decoration: none;
+  background: color-mix(in srgb, var(--color-danger) 5%, transparent);
+}
+
+.alertaPendencias span {
+  font-size: var(--text-sm);
+  color: var(--color-text);
+}

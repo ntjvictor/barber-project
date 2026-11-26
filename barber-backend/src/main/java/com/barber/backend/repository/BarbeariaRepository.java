@@ -12,4 +12,11 @@ public interface BarbeariaRepository extends JpaRepository<Barbearia, Long> {
     boolean existsBySlug(String slug);
 
     java.util.List<Barbearia> findByAtivaTrue();
+
+    /** Conferida a cada requisição logada: barbearia suspensa/pendente derruba o acesso ao painel. */
+    boolean existsByIdAndAtivaTrue(Long id);
+
+    Optional<Barbearia> findByDominio(String dominio);
+
+    boolean existsByDominioAndAtivaTrue(String dominio);
 }

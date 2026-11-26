@@ -30,12 +30,15 @@ public class JwtAuthFilter extends OncePerRequestFilter {
     private final JwtService jwtService;
     private final com.barber.backend.repository.UserRepository userRepository;
     private final com.barber.backend.repository.SuperAdminRepository superAdminRepository;
+    private final com.barber.backend.repository.BarbeariaRepository barbeariaRepository;
 
     public JwtAuthFilter(JwtService jwtService, com.barber.backend.repository.UserRepository userRepository,
-                         com.barber.backend.repository.SuperAdminRepository superAdminRepository) {
+                         com.barber.backend.repository.SuperAdminRepository superAdminRepository,
+                         com.barber.backend.repository.BarbeariaRepository barbeariaRepository) {
         this.jwtService = jwtService;
         this.userRepository = userRepository;
         this.superAdminRepository = superAdminRepository;
+        this.barbeariaRepository = barbeariaRepository;
     }
 
     @Override
@@ -54,7 +57,9 @@ public class JwtAuthFilter extends OncePerRequestFilter {
                     if (usuario.papel() != Papel.SUPER_ADMIN) {
                         TenantContext.set(usuario.barbeariaId());
                         // Conta bloqueada, desativada, ou login anterior a um bloqueio/troca de senha: não vale mais.
-                        if (!sessaoAindaValida(usuario.userId(), lido.emitidoEm())) {
+                        // Barbearia suspensa (ou ainda pendente) também derruba quem já estava logado.
+                        if (!barbeariaRepository.existsByIdAndAtivaTrue(usuario.barbeariaId())
+                                || !sessaoAindaValida(usuario.userId(), lido.emitidoEm())) {
                             TenantContext.clear();
                             return; // segue como "não logado": as rotas protegidas respondem 401
                         }

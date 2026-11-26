@@ -219,11 +219,34 @@
 .planPay {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   justify-content: flex-end;
   gap: var(--space-3);
 }
 
+/* Situação do plano: frase normal ("Aguardando o primeiro pagamento"), sem maiúscula em cada palavra */
+.credit .infoTitle {
+  text-transform: none;
+}
+
+.credit .info {
+  min-width: 0; /* deixa a coluna encolher em vez de empurrar a tela para o lado */
+}
+
 @media (max-width: 700px) {
+  /* Celular: "Seu plano" em cima e a situação/botões embaixo, cada um com a largura toda */
+  .credit {
+    grid-template-columns: 1fr;
+    gap: var(--space-6);
+  }
+
+  /* "Confirmar cancelamento do plano?" pode quebrar linha em tela estreita */
+  .credit .info button {
+    white-space: normal;
+    text-align: left;
+    line-height: 1.5;
+  }
+
   .planRow {
     flex-direction: column;
     align-items: flex-start;
@@ -294,4 +317,23 @@
   flex-direction: column;
   gap: var(--space-4);
   max-width: 460px;
+}
+
+/* Aviso embaixo do título "Histórico" */
+.notaHistorico {
+  margin: var(--space-3) 0 0;
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+}
+
+/* "Pagar agora" / "Pagar a mensalidade": botão com cara de link */
+.linkBotao {
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
 }

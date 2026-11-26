@@ -185,6 +185,89 @@ public class EmailService {
         return enviar(para, assunto, texto, html, "Barber SaaS");
     }
 
+    // ------------------------------------------------------------ cadastro de barbearias (plataforma)
+
+    private static final String PLATAFORMA = "Barber SaaS";
+
+    /** Para o dono que acabou de se cadastrar pelo link: "recebemos, aguarde a aprovação". */
+    public boolean enviarCadastroRecebido(String para, String nomePessoa, String nomeBarbearia) {
+        return enviarSimples(para, "Recebemos o cadastro da " + nomeBarbearia,
+                "Olá, " + primeiroNome(nomePessoa) + "!",
+                "Recebemos o cadastro da <strong>" + esc(nomeBarbearia) + "</strong>. Agora é com a gente: vamos analisar e você recebe outro e-mail assim que o site for liberado.",
+                null, null,
+                "Se não foi você que fez este cadastro, é só ignorar este e-mail.");
+    }
+
+    /** Para você (super admin): tem barbearia nova esperando aprovação. */
+    public boolean enviarNovoCadastroParaAdmin(String para, String nomeBarbearia, String slug, String nomeDono,
+                                               String emailDono, String whatsapp) {
+        return enviarSimples(para, "Nova barbearia esperando aprovação: " + nomeBarbearia,
+                "Cadastro novo na plataforma",
+                "<strong>" + esc(nomeBarbearia) + "</strong> (endereço: " + esc(slug) + ")<br>"
+                        + "Dono: " + esc(nomeDono) + " · " + esc(emailDono)
+                        + (whatsapp == null || whatsapp.isBlank() ? "" : " · WhatsApp " + esc(whatsapp)),
+                null, null,
+                "Entre no painel da plataforma para aprovar ou recusar.");
+    }
+
+    /** Para o dono: cadastro aprovado, site no ar. */
+    public boolean enviarBarbeariaAprovada(String para, String nomePessoa, String nomeBarbearia,
+                                           String linkPainel, String linkSite) {
+        return enviarSimples(para, nomeBarbearia + " · Seu site foi aprovado!",
+                "Olá, " + primeiroNome(nomePessoa) + "!",
+                "Boa notícia: a <strong>" + esc(nomeBarbearia) + "</strong> foi aprovada e o site já está no ar em "
+                        + "<a href=\"" + esc(linkSite) + "\">" + esc(linkSite) + "</a>.<br><br>"
+                        + "Entre no painel com o e-mail e a senha do cadastro para colocar logo, serviços, horários e barbeiros.",
+                "Entrar no painel", linkPainel,
+                "Qualquer dúvida, é só responder este e-mail.");
+    }
+
+    /** Para o dono: cadastro recusado. */
+    public boolean enviarCadastroRecusado(String para, String nomePessoa, String nomeBarbearia) {
+        return enviarSimples(para, "Sobre o cadastro da " + nomeBarbearia,
+                "Olá, " + primeiroNome(nomePessoa) + "!",
+                "Analisamos o cadastro da <strong>" + esc(nomeBarbearia) + "</strong> e, por enquanto, não conseguimos liberar o site.",
+                null, null,
+                "Se achar que foi um engano, é só responder este e-mail que a gente conversa.");
+    }
+
+    /** Monta um e-mail curto no mesmo visual dos outros. Os textos em HTML já chegam escapados. */
+    private boolean enviarSimples(String para, String assunto, String saudacao, String corpoHtml,
+                                  String botao, String link, String rodape) {
+        String corpoTexto = HtmlUtils.htmlUnescape(corpoHtml.replace("<br>", "\n").replaceAll("<[^>]+>", ""));
+        if (!configurado()) {
+            log.warn("[E-MAIL NÃO CONFIGURADO] Para {}: {} | {}{}", para, assunto, corpoTexto,
+                    link == null ? "" : " | " + link);
+            return false;
+        }
+        String texto = saudacao + "\n\n" + corpoTexto
+                + (link == null ? "" : "\n\n" + botao + ": " + link)
+                + "\n\n" + rodape + "\n";
+        String botaoHtml = link == null ? "" : """
+                  <p style="margin:32px 0">
+                    <a href="%s" style="background:#0b0b0b;color:#ffffff;padding:14px 28px;text-decoration:none;font-size:13px;letter-spacing:2px;text-transform:uppercase">%s</a>
+                  </p>
+                """.formatted(esc(link), esc(botao));
+        String html = """
+                <div style="font-family:Arial,Helvetica,sans-serif;max-width:520px;margin:0 auto;padding:32px;color:#0b0b0b">
+                  <p style="font-family:Georgia,serif;font-size:22px;margin:0 0 24px">%s</p>
+                  <p style="font-size:15px;line-height:1.6">%s</p>
+                  <p style="font-size:15px;line-height:1.6">%s</p>
+                  %s
+                  <p style="font-size:13px;line-height:1.6;color:#505050">%s</p>
+                </div>
+                """.formatted(PLATAFORMA, esc(saudacao), corpoHtml, botaoHtml, esc(rodape));
+        return enviar(para, assunto, texto, html, PLATAFORMA);
+    }
+
+    private static String primeiroNome(String nome) {
+        return nome == null ? "" : nome.trim().split("\\s+")[0];
+    }
+
+    private static String esc(String s) {
+        return s == null ? "" : HtmlUtils.htmlEscape(s);
+    }
+
     private boolean enviar(String para, String assunto, String texto, String html, String nomeRemetente) {
         JavaMailSender sender = mailSender.getIfAvailable();
         try {

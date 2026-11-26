@@ -208,3 +208,28 @@
     grid-column: 1;
   }
 }
+
+/* Cancelar corte já pago: escolha devolver o dinheiro ou crédito */
+.cancelarPago {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-4);
+}
+
+.cancelarPagoTexto {
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+/* Horário que já passou e ninguém deu baixa (concluído, pago ou faltou) */
+.semBaixa {
+  display: inline-block;
+  padding: 2px 8px;
+  border: 1px solid var(--color-danger);
+  color: var(--color-danger);
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+}

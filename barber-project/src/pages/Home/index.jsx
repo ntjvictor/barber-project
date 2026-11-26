@@ -4,8 +4,8 @@ import Avatar from "../../components/site/Avatar";
 import { getUsuario } from "../../services/auth";
 import SiteHeader from "../../components/site/SiteHeader";
 import { arquivoUrl, DIAS_SEMANA, duracao, hora, preco } from "../../services/formatar";
-import banner from "../../assets/bannerhome.jpg";
 import styles from "./Home.module.css";
+import { rota } from "../../services/site";
 
 const ORDEM_JS = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDAY", "SATURDAY"];
 
@@ -15,7 +15,7 @@ const ORDEM_JS = ["SUNDAY", "MONDAY", "TUESDAY", "WEDNESDAY", "THURSDAY", "FRIDA
  */
 export default function Home() {
   const b = useBarbearia();
-  const base = `/${b.slug}`;
+  const base = rota(b.slug).replace(/\/$/, ""); // "" no domínio próprio
   // No máximo 4 fotos, mostradas do jeito que foram enviadas (coloridas ou P&B)
   const fotos = (b.fotos || []).slice(0, 4).map(arquivoUrl);
   // A 1ª foto só vai para o topo quando não há logo nem apresentação; senão, todas ficam na galeria
@@ -50,7 +50,8 @@ export default function Home() {
       {/* ---------- Abertura ---------- */}
       <section className={`${styles.hero} ${temLadoDireito ? styles.heroComFoto : ""}`}>
         {/* Foto de fundo discreta: preto e branco, quase apagada no preto */}
-        <img className={styles.heroBg} src={banner} alt="" aria-hidden="true" />
+        {/* Fundo do topo: a imagem escolhida no painel. Sem imagem, fica só a cor sólida da paleta. */}
+        {b.imagemTopoUrl && <img className={styles.heroBg} src={arquivoUrl(b.imagemTopoUrl)} alt="" aria-hidden="true" />}
         <div className={styles.heroText}>
           {b.endereco && (
             <a

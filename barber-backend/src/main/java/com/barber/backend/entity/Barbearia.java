@@ -1,6 +1,7 @@
 package com.barber.backend.entity;
 
 import jakarta.persistence.*;
+import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -33,8 +34,45 @@ public class Barbearia {
     @Column(nullable = false, unique = true, length = 40)
     private String slug;
 
+    /** Espelho de "situacao == ATIVA" (muitas consultas antigas usam este campo). Mude só por setSituacao. */
     @Column(nullable = false)
+    @Setter(AccessLevel.NONE)
     private boolean ativa = true;
+
+    /** Pendente (esperando aprovação), ativa ou suspensa. Ver SituacaoBarbearia. */
+    @Enumerated(EnumType.STRING)
+    @ColumnDefault("'ATIVA'")
+    @Column(nullable = false, length = 20)
+    @Setter(AccessLevel.NONE)
+    private SituacaoBarbearia situacao = SituacaoBarbearia.ATIVA;
+
+    /** Quando a situação mudou pela última vez (aprovação, suspensão...). */
+    private Instant situacaoAlteradaEm;
+
+    /**
+     * Domínio próprio da barbearia, ex.: "bardoze.com" (sem https://, sem www, sem barra).
+     * Vazio = o site abre só no endereço da plataforma (seusite.com/slug).
+     */
+    @Column(unique = true, length = 253)
+    private String dominio;
+
+    /** Domínio que a barbearia pediu no cadastro (só sugestão; quem compra e define é o super admin). */
+    @Column(length = 253)
+    private String dominioDesejado;
+
+    /** Plano que a barbearia paga pelo SaaS. Vazio = você ainda não definiu. */
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    private PlanoSaas planoSaas;
+
+    public void setSituacao(SituacaoBarbearia situacao) {
+        this.situacao = situacao;
+        this.ativa = situacao == SituacaoBarbearia.ATIVA;
+        this.situacaoAlteradaEm = Instant.now();
+        if (situacao == SituacaoBarbearia.ATIVA) {
+            this.exclusaoAgendadaPara = null; // reativou: desiste da exclusão
+        }
+    }
 
     // ---------- Dados mostrados na Home (editáveis no painel do dono) ----------
 
@@ -66,6 +104,14 @@ public class Barbearia {
     @Column(length = 300)
     private String logoUrl;
 
+    /** Fundo do topo da Home (o site deixa em P&B com a cor da paleta por cima). Vazio = cor sólida da paleta. */
+    @Column(length = 300)
+    private String imagemTopoUrl;
+
+    /** Fundo do lado escuro da tela de login. Vazio = cor sólida da paleta. */
+    @Column(length = 300)
+    private String imagemLoginUrl;
+
     @ElementCollection(fetch = FetchType.EAGER)
     @CollectionTable(name = "barbearia_fotos", joinColumns = @JoinColumn(name = "barbearia_id"))
     @OrderColumn(name = "posicao")
@@ -87,6 +133,18 @@ public class Barbearia {
     @ColumnDefault("'CLIENTE_ESCOLHE'")
     @Column(nullable = false, length = 20)
     private PoliticaCancelamentoPago politicaCancelamentoPago = PoliticaCancelamentoPago.CLIENTE_ESCOLHE;
+
+    /**
+     * Exclusão agendada pelo super admin (só barbearias com domínio próprio esperam 7 dias).
+     * Vazio = nada agendado. Reativar a barbearia cancela.
+     */
+    private Instant exclusaoAgendadaPara;
+
+    /** Paleta de cores do site (ver PaletaCores). */
+    @Enumerated(EnumType.STRING)
+    @ColumnDefault("'CLASSICO'")
+    @Column(nullable = false, length = 20)
+    private PaletaCores paleta = PaletaCores.CLASSICO;
 
     /** O cliente pode pagar pelo site (Pix/cartão via Asaas)? */
     @ColumnDefault("false")
@@ -124,6 +182,11 @@ public class Barbearia {
     private String asaasWebhookTokenHash;
 
     private java.time.Instant asaasConectadoEm;
+
+    /** O site pode virar app instalável? Só barbearia ativa no plano que inclui o app (o super admin escolhe). */
+    public boolean isAppLiberado() {
+        return isAtiva() && planoSaas != null && planoSaas.isIncluiApp();
+    }
 
     public boolean isAsaasConectado() {
         return asaasChaveCifrada != null;

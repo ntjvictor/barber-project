@@ -65,6 +65,11 @@ public class PerfilService {
 
         String logo = Normalizar.texto(req.logoUrl());
         if (logo != null) validarArquivo(logo, b.getId());
+        // Imagens de fundo: só arquivos enviados por ESTA barbearia (nada de link de fora).
+        String imagemTopo = Normalizar.texto(req.imagemTopoUrl());
+        if (imagemTopo != null) validarArquivo(imagemTopo, b.getId());
+        String imagemLogin = Normalizar.texto(req.imagemLoginUrl());
+        if (imagemLogin != null) validarArquivo(imagemLogin, b.getId());
         List<String> fotos = new ArrayList<>();
         if (req.fotos() != null) {
             for (String f : req.fotos()) {
@@ -82,6 +87,8 @@ public class PerfilService {
         b.setInstagram(limparInstagram(req.instagram()));
         b.setEmail(Normalizar.email(Normalizar.texto(req.email())));
         b.setLogoUrl(logo);
+        b.setImagemTopoUrl(imagemTopo);
+        b.setImagemLoginUrl(imagemLogin);
         b.getFotos().clear();
         b.getFotos().addAll(fotos);
         b.setPrazoCancelamentoMinutos(req.prazoCancelamentoMinutos());
@@ -102,6 +109,9 @@ public class PerfilService {
         }
         if (req.intervaloAgendaMinutos() != null) {
             b.setIntervaloAgendaMinutos(req.intervaloAgendaMinutos());
+        }
+        if (req.paleta() != null) {
+            b.setPaleta(req.paleta());
         }
         return PerfilBarbeariaDto.de(b);
     }
@@ -133,7 +143,12 @@ public class PerfilService {
                 promocaoService.vigentes(),
                 b.isAceitaPagamentoOnline() && asaasClient.configurado(),
                 planoService.ativos(),
-                b.getApresentacao());
+                b.getApresentacao(),
+                b.getDominio(),
+                b.getPaleta(),
+                b.getImagemTopoUrl(),
+                b.getImagemLoginUrl(),
+                b.isAppLiberado());
     }
 
     private Barbearia barbeariaAtual() {

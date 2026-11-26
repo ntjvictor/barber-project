@@ -79,6 +79,13 @@ public class Agendamento implements PertenceABarbearia {
 
     private Instant canceladoEm;
 
+    /**
+     * O cliente limpou o histórico: some da "Minha conta" DELE.
+     * Não apaga nada: o dono e o barbeiro continuam vendo (agenda, financeiro, comissões).
+     */
+    @Column(nullable = false)
+    private boolean ocultoParaCliente = false;
+
     /** Cobrança no Asaas (só para pagamento online). */
     @Column(length = 40)
     private String cobrancaId;

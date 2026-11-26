@@ -28,6 +28,16 @@ public record BarbeariaPublica(
         boolean pagamentoOnline,
         List<com.barber.backend.dto.promo.PlanoResponse> planos,
         /** Frase curta do topo da Home. */
-        String apresentacao
+        String apresentacao,
+        /** Domínio próprio (ex.: bardoze.com). O site no endereço da plataforma redireciona para ele. */
+        String dominio,
+        /** Paleta de cores escolhida pelo dono (o front aplica as cores). */
+        com.barber.backend.entity.PaletaCores paleta,
+        /** Fundo do topo da Home (null = cor sólida da paleta). */
+        String imagemTopoUrl,
+        /** Fundo da tela de login (null = cor sólida da paleta). */
+        String imagemLoginUrl,
+        /** O site oferece "Instalar app"? Só no plano Mensal + App (ligado pelo super admin). */
+        boolean appInstalavel
 ) {
 }

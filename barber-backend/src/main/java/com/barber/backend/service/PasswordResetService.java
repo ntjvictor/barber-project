@@ -38,7 +38,7 @@ public class PasswordResetService {
     private final UserRepository userRepository;
     private final PasswordResetTokenRepository tokenRepository;
     private final PasswordEncoder passwordEncoder;
-    private final String frontendUrl;
+    private final LinksSite linksSite;
     private final Duration validade;
     private final EmailService emailService;
 
@@ -46,12 +46,12 @@ public class PasswordResetService {
                                 UserRepository userRepository,
                                 PasswordResetTokenRepository tokenRepository,
                                 PasswordEncoder passwordEncoder,
-                                @Value("${app.frontend-url}") String frontendUrl,
+                                LinksSite linksSite,
                                 @Value("${app.password-reset.expiration-minutes}") long minutos) {
         this.userRepository = userRepository;
         this.tokenRepository = tokenRepository;
         this.passwordEncoder = passwordEncoder;
-        this.frontendUrl = frontendUrl.replaceAll("/+$", "");
+        this.linksSite = linksSite;
         this.validade = Duration.ofMinutes(minutos);
         this.emailService = emailService;
     }
@@ -89,7 +89,8 @@ public class PasswordResetService {
     }
 
     public String link(Barbearia barbearia, String codigo) {
-        return frontendUrl + "/" + barbearia.getSlug() + "/redefinir-senha?token=" + codigo;
+        // Com domínio próprio o link vai para bardoze.com/redefinir-senha; sem, para a plataforma.
+        return linksSite.base(barbearia) + "/redefinir-senha?token=" + codigo;
     }
 
     public long validadeMinutos() {

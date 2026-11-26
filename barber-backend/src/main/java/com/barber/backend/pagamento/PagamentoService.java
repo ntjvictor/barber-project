@@ -137,6 +137,21 @@ public class PagamentoService {
         }
     }
 
+    /**
+     * Pergunta ao Asaas se a cobrança deste agendamento já foi paga e, se foi, confirma aqui.
+     * Garante a confirmação mesmo quando o aviso (webhook) do Asaas não chega.
+     * Chamar com o TenantContext da barbearia. Devolve se está pago.
+     */
+    @Transactional
+    public boolean conferirNoAsaas(Agendamento a) {
+        if (a.isPago() || a.getCobrancaId() == null) return a.isPago();
+        if (AsaasClient.paga(asaas.statusCobranca(a.getCobrancaId()))) {
+            aplicarEvento("PAYMENT_CONFIRMED", a.getCobrancaId(), a.getId());
+            return true;
+        }
+        return false;
+    }
+
     /** "ag:{barbeariaId}:{agendamentoId}" — vai na cobrança e volta no webhook. */
     static String referencia(Agendamento a) {
         return "ag:" + a.getBarbeariaId() + ":" + a.getId();
@@ -150,13 +165,23 @@ public class PagamentoService {
         Instant limite = Instant.now(clock).minus(prazoParaPagar);
         List<Agendamento> vencidos = agendamentoRepository.findByStatusAndFormaPagamentoAndPagoFalseAndCriadoEmBefore(
                 StatusAgendamento.AGENDADO, FormaPagamento.PAGO_ONLINE, limite);
+        int liberados = 0;
         for (Agendamento a : vencidos) {
+            // Antes de cancelar por falta de pagamento, confere no Asaas: pode ter pago e o aviso não chegou.
+            try {
+                if (conferirNoAsaas(a)) continue;
+            } catch (RuntimeException e) {
+                log.warn("Não deu para conferir a cobrança {} no Asaas; o horário fica reservado e tentamos de novo: {}",
+                        a.getCobrancaId(), e.getMessage());
+                continue;
+            }
+            liberados++;
             a.setStatus(StatusAgendamento.CANCELADO);
             a.setCanceladoEm(Instant.now(clock));
             a.setLinkPagamento(null);
             cancelarCobrancaPendente(a);
         }
-        return vencidos.size();
+        return liberados;
     }
 
     public List<Barbearia> barbeariasAtivas() {

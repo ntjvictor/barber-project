@@ -68,7 +68,7 @@
 
 .kpiStrong .kpiLabel,
 .kpiStrong .delta {
-  color: #b9b7b2;
+  color: var(--color-on-dark-soft);
 }
 
 .kpiLabel {
@@ -429,7 +429,7 @@
 
 .resultProfit .kpiLabel,
 .resultProfit .delta {
-  color: #b9b7b2;
+  color: var(--color-on-dark-soft);
 }
 
 /* Faixa de números pequenos */

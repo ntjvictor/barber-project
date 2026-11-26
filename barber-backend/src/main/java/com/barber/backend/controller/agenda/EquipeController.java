@@ -47,6 +47,14 @@ public class EquipeController {
         return agendaService.concluir(usuario, id);
     }
 
+    /** O cliente não apareceu. */
+    @PostMapping("/agendamentos/{id}/faltou")
+    public AgendamentoResponse faltou(@AuthenticationPrincipal AuthUser usuario, @PathVariable Long id,
+                                      @RequestBody(required = false) com.barber.backend.dto.agenda.CancelarRequest req) {
+        // Mesmo formato do cancelar: { "destino": "REEMBOLSO" | "CREDITO" } (só para corte pago online; só o dono).
+        return agendaService.marcarFalta(usuario, id, req == null ? null : req.destino());
+    }
+
     @PutMapping("/agendamentos/{id}/pago")
     public AgendamentoResponse pago(@AuthenticationPrincipal AuthUser usuario,
                                     @PathVariable Long id,

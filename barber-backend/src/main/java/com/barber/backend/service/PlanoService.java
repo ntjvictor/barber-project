@@ -297,6 +297,24 @@ public class PlanoService {
         }
     }
 
+    /**
+     * O cliente voltou do pagamento: pergunta ao Asaas quais mensalidades do plano dele já foram pagas
+     * e aplica aqui (o mesmo que o aviso/webhook faria). Funciona mesmo se o aviso não chegar.
+     */
+    @Transactional
+    public Optional<AssinaturaResponse> conferirMinha(AuthUser usuario) {
+        Optional<Assinatura> atual = atual(usuario.userId());
+        atual.filter(a -> a.getAsaasAssinaturaId() != null).ifPresent(a -> {
+            for (var c : asaas.cobrancasDaAssinatura(a.getAsaasAssinaturaId())) {
+                if (com.barber.backend.pagamento.AsaasClient.paga(c.status())) {
+                    LocalDate venc = c.dueDate() == null ? null : LocalDate.parse(c.dueDate());
+                    aplicarEvento("PAYMENT_CONFIRMED", a.getId(), venc, c.id(), c.value(), null);
+                }
+            }
+        });
+        return atual.map(a -> responder(a, null));
+    }
+
     // ================= Ajudantes =================
 
     private Optional<Assinatura> atual(Long clienteId) {

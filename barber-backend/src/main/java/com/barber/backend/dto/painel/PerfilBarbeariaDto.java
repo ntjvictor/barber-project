@@ -54,11 +54,21 @@ public record PerfilBarbeariaDto(
         Boolean aceitaPagamentoOnline,
 
         @Size(max = 240, message = "A apresentação pode ter até 240 caracteres.")
-        String apresentacao
+        String apresentacao,
+
+        /** Paleta de cores do site. Vazio = mantém a atual. */
+        com.barber.backend.entity.PaletaCores paleta,
+
+        /** Fundo do topo da Home. Vazio = cor sólida da paleta. */
+        String imagemTopoUrl,
+
+        /** Fundo da tela de login. Vazio = cor sólida da paleta. */
+        String imagemLoginUrl
 ) {
     public static PerfilBarbeariaDto de(Barbearia b) {
         return new PerfilBarbeariaDto(b.getSlug(), b.getNome(), b.getSobre(), b.getEndereco(), b.getWhatsapp(),
                 b.getTelefone(), b.getInstagram(), b.getEmail(), b.getLogoUrl(), List.copyOf(b.getFotos()),
-                b.getPrazoCancelamentoMinutos(), b.getIntervaloAgendaMinutos(), b.getPoliticaCancelamentoPago(), b.isAceitaPagamentoOnline(), b.getApresentacao());
+                b.getPrazoCancelamentoMinutos(), b.getIntervaloAgendaMinutos(), b.getPoliticaCancelamentoPago(), b.isAceitaPagamentoOnline(), b.getApresentacao(),
+                b.getPaleta(), b.getImagemTopoUrl(), b.getImagemLoginUrl());
     }
 }

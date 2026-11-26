@@ -12,15 +12,33 @@
   flex-direction: column;
   justify-content: space-between;
   padding: var(--space-12);
-  background: var(--color-black) center / cover no-repeat;
+  background: var(--color-dark);
   color: var(--color-white);
+}
+
+/* Computador: o lado escuro fica do tamanho da TELA e parado enquanto o formulário rola.
+   Assim a foto tem sempre a mesma escala em "Entrar" e em "Criar conta" (que é mais comprido). */
+@media (min-width: 861px) {
+  .side {
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    height: 100dvh;
+  }
+}
+
+/* A foto em P&B (antes o filtro pegava o bloco todo e apagava a cor da paleta) */
+.sideFoto {
+  position: absolute;
+  inset: 0;
+  background: center / cover no-repeat;
   filter: grayscale(1);
 }
 
 .sideShade {
   position: absolute;
   inset: 0;
-  background: rgba(10, 10, 10, 0.62);
+  background: color-mix(in srgb, var(--color-dark) 62%, transparent);
 }
 
 .sideBrand,
@@ -38,20 +56,29 @@
   object-fit: contain;
 }
 
+/* Nome e frase do lado escuro: mesma cor e fonte do "ENTRAR" do celular
+   (letra reta, negrito, maiúscula e espaçada, num claro suave da paleta) */
+.sideBrand,
+.sideText {
+  font-family: var(--font-body);
+  font-weight: 700;
+  letter-spacing: var(--tracking-wide);
+  text-transform: uppercase;
+  color: var(--color-on-dark-soft);
+}
+
 .sideBrand {
-  font-family: var(--font-display);
-  font-size: var(--text-2xl);
-  font-weight: 500;
-  color: inherit;
+  font-size: var(--text-lg);
+  font-weight: 800; /* nome mais grosso */
   text-decoration: none;
 }
 
 .sideText {
-  max-width: 420px;
+  max-width: 440px;
   margin: 0;
-  font-family: var(--font-display);
-  font-size: clamp(2rem, 3.4vw, var(--text-3xl));
-  line-height: 1.05;
+  font-size: clamp(1.25rem, 2.2vw, 1.75rem);
+  font-weight: 400; /* frase mais fina */
+  line-height: 1.35;
 }
 
 .main {
@@ -67,6 +94,7 @@
 }
 
 .tabs {
+  position: relative;
   display: flex;
   gap: var(--space-8);
   margin-bottom: var(--space-12);
@@ -87,8 +115,24 @@
 }
 
 .tabs .tabOn {
-  border-bottom-color: var(--color-black);
   color: var(--color-black);
+}
+
+/* A barrinha da aba escolhida: uma só, que desliza de uma aba para a outra */
+.tabBarra {
+  position: absolute;
+  left: 0;
+  bottom: -1px;
+  height: 2px;
+  background: var(--color-black);
+  transition: transform 320ms var(--ease), width 320ms var(--ease);
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tabBarra {
+    transition: none;
+  }
 }
 
 .form {
@@ -140,25 +184,54 @@
   .page {
     grid-template-columns: 1fr;
     min-height: 100dvh;
-    --color-black: #ffffff;
-    --color-white: #0b0b0b;
-    --color-bg: #0b0b0b;
-    --color-text: #f2f1ee;
-    --color-text-muted: #a9a7a2;
-    --color-gray-700: #cfcdc8;
-    --color-gray-500: #a9a7a2;
-    --color-gray-300: #5c5a56;
-    --color-border: #3a3a3a;
+    --color-black: var(--color-on-dark-strong);
+    --color-white: var(--color-dark);
+    --color-bg: var(--color-dark);
+    --color-text: var(--color-on-dark);
+    --color-text-muted: var(--color-on-dark-muted);
+    --color-gray-700: var(--color-on-dark-soft);
+    --color-gray-500: var(--color-on-dark-muted);
+    --color-gray-300: var(--color-on-dark-faint);
+    --color-border: var(--color-dark-line);
     --color-danger: #ff8f87;
+    --color-accent: var(--color-hero-button);
+    --color-on-accent: var(--color-on-hero-button);
+    --color-accent-text: var(--color-on-dark-strong);
     --border: 1px solid var(--color-border);
-    --border-strong: 1px solid #f2f1ee;
+    --border-strong: 1px solid var(--color-on-dark);
     background: var(--color-bg);
     color: var(--color-text);
     color-scheme: dark;
   }
 
+  /* TESTE: no celular a foto vira o fundo da tela toda, atrás do formulário
+     (P&B + camada mais forte na cor da paleta, para o texto continuar legível).
+     O nome, a logo e a frase do bloco escuro ficam escondidos (no celular eles aparecem em outro lugar). */
+  .page {
+    position: relative;
+  }
+
+  /* "fixed": a foto ocupa a TELA (não a página), então tem a mesma escala em "Entrar" e "Criar conta" */
   .side {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    padding: 0;
+  }
+
+  .sideBrand,
+  .sideText,
+  .sideLogo {
     display: none;
+  }
+
+  .sideShade {
+    background: color-mix(in srgb, var(--color-dark) 78%, transparent);
+  }
+
+  .main {
+    position: relative;
+    z-index: 1;
   }
 
   .success {
@@ -175,11 +248,11 @@
     font-weight: 700;
     letter-spacing: var(--tracking-wide);
     text-transform: uppercase;
-    color: #cfcdc8;
+    color: var(--color-on-dark-soft);
   }
 
-  .tabs .tabOn {
-    border-bottom-color: #cfcdc8;
+  .tabBarra {
+    background: var(--color-on-dark-soft);
   }
 
   /* Na tela escura a logo aparece com as cores normais do arquivo */

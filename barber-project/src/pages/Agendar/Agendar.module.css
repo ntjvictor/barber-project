@@ -347,59 +347,63 @@
 /* Resumo em preto (destaque). Trocamos as cores base só aqui dentro,
    assim linhas, textos, opções de pagamento e o botão se invertem juntos. */
 .summary {
-  --color-black: #ffffff;
-  --color-white: #0b0b0b;
-  --color-text: #f2f1ee;
-  --color-text-muted: #a9a7a2;
-  --color-gray-500: #a9a7a2;
-  --color-gray-700: #cfcdc8;
-  --color-gray-300: #5c5a56;
-  --color-border: #333333;
+  --color-black: var(--color-on-dark-strong);
+  --color-white: var(--color-dark);
+  --color-text: var(--color-on-dark);
+  --color-text-muted: var(--color-on-dark-muted);
+  --color-gray-500: var(--color-on-dark-muted);
+  --color-gray-700: var(--color-on-dark-soft);
+  --color-gray-300: var(--color-on-dark-faint);
+  --color-border: var(--color-dark-line);
   --color-danger: #ff8f87;
+  /* no escuro, o botão principal usa a cor do botão do topo da Home */
+  --color-accent: var(--color-hero-button);
+  --color-on-accent: var(--color-on-hero-button);
+  --color-accent-text: var(--color-on-dark-strong);
   --border: 1px solid var(--color-border);
-  --border-strong: 1px solid #f2f1ee;
-  background: #0b0b0b;
-  border-color: #0b0b0b;
+  --border-strong: 1px solid var(--color-on-dark);
+  background: var(--color-dark);
+  border-color: var(--color-dark);
   color: var(--color-text);
   color-scheme: dark; /* bolinhas de opção (radio) no estilo escuro */
 }
 
 .summary :global(.eyebrow) {
-  color: #a9a7a2;
+  color: var(--color-on-dark-muted);
 }
 
 /* Opções de pagamento brancas dentro do resumo preto */
 .summary .payOption {
-  background: #f2f1ee;
-  color: #0b0b0b;
-  border-color: #f2f1ee;
+  background: var(--color-on-dark);
+  color: var(--color-dark);
+  border-color: var(--color-on-dark);
   color-scheme: light;
 }
 
 .summary .payOption small {
-  color: #505050;
+  color: color-mix(in srgb, var(--color-dark) 72%, var(--color-on-dark));
 }
 
 .summary .payOption input {
-  accent-color: #0b0b0b;
+  accent-color: var(--color-dark);
 }
 
 /* A escolhida ganha um contorno claro por fora, para se destacar */
 .summary .payOption:has(input:checked) {
-  border-color: #0b0b0b;
-  outline: 2px solid #f2f1ee;
+  border-color: var(--color-dark);
+  outline: 2px solid var(--color-on-dark);
   outline-offset: 2px;
 }
 
 .summary .credit input {
-  accent-color: #f2f1ee;
+  accent-color: var(--color-on-dark);
 }
 
 /* No resumo preto: preço e avisos em branco */
 .summary .total strong,
 .summary .note,
 .summary .promo {
-  color: #ffffff;
+  color: var(--color-on-dark-strong);
 }
 
 /* ---------- Celular: só o resumo (recibo) em preto, de ponta a ponta da tela,
@@ -436,4 +440,40 @@
   .days {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+}
+
+/* "Pagar agora": escolha Pix ou cartão logo abaixo da opção */
+.meios {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-2);
+  margin: calc(-1 * var(--space-1)) 0 var(--space-2);
+}
+
+.meio,
+.meioAtivo {
+  display: grid;
+  gap: 2px;
+  padding: var(--space-3);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  text-align: left;
+  cursor: pointer;
+}
+
+.meio small,
+.meioAtivo small {
+  font-weight: 400;
+  font-size: var(--text-xs);
+  color: var(--color-text-muted);
+}
+
+.meioAtivo {
+  border-color: var(--color-black);
+  box-shadow: inset 0 0 0 1px var(--color-black);
 }

@@ -1,0 +1,59 @@
+/* ==========================================================
+   Design tokens — identidade preto e branco do sistema.
+   Toda tela deve usar estas variáveis, nunca cores soltas.
+   ========================================================== */
+:root {
+  /* Cores */
+  --color-black: #0a0a0a;
+  --color-white: #ffffff;
+  --color-paper: #e4e2dd;      /* cinza "papel", fundo de seções */
+  --color-gray-900: #161616;
+  --color-gray-700: #2e2e2e;
+  --color-gray-500: #505050;   /* texto secundário (mais escuro = mais contraste) */
+  --color-gray-300: #a3a19c;   /* bordas */
+  --color-gray-100: #d6d4cf;   /* divisórias suaves */
+  --color-danger: #8b1e1e;     /* único tom fora do P&B: só para erros */
+
+  --color-bg: #efeeea;         /* fundo levemente acinzentado, em vez de branco puro */
+  --color-text: var(--color-black);
+  --color-text-muted: var(--color-gray-500);
+  --color-border: var(--color-gray-300);
+
+  /* Tipografia */
+  --font-display: "Bodoni Moda", "Didot", "Times New Roman", serif;
+  --font-body: "Manrope Variable", "Manrope", system-ui, -apple-system, sans-serif;
+
+  --text-xs: 0.75rem;    /* 12px */
+  --text-sm: 0.875rem;   /* 14px */
+  --text-base: 1rem;     /* 16px */
+  --text-lg: 1.125rem;   /* 18px */
+  --text-xl: 1.5rem;     /* 24px */
+  --text-2xl: 2.25rem;   /* 36px */
+  --text-3xl: 3.5rem;    /* 56px */
+  --text-4xl: 5rem;      /* 80px */
+
+  --tracking-wide: 0.18em;  /* letras espaçadas para rótulos em caixa alta */
+
+  /* Espaçamento (escala de 4px) */
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --space-8: 32px;
+  --space-12: 48px;
+  --space-16: 64px;
+  --space-24: 96px;
+  --space-32: 128px;
+
+  /* Formas */
+  --radius: 2px;            /* cantos quase retos */
+  --border: 1px solid var(--color-border);
+  --border-strong: 1px solid var(--color-black);
+
+  /* Movimento */
+  --ease: cubic-bezier(0.2, 0, 0, 1);
+  --duration: 180ms;
+
+  --container: 1200px;
+}

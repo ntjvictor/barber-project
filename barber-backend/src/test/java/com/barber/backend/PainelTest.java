@@ -276,6 +276,57 @@ class PainelTest extends ApiTestSupport {
     }
 
     @Test
+    void imagensDeFundoDoTopoEDoLogin() throws Exception {
+        String topo = json(mvc.perform(multipart("/api/painel/uploads")
+                .file(new MockMultipartFile("arquivo", "topo.png", "image/png", PNG))
+                .header("Authorization", "Bearer " + donoA))).get("url").asText();
+        String login = json(mvc.perform(multipart("/api/painel/uploads")
+                .file(new MockMultipartFile("arquivo", "login.png", "image/png", PNG))
+                .header("Authorization", "Bearer " + donoA))).get("url").asText();
+
+        putJson("/api/painel/barbearia", Map.of("nome", "Barbearia A", "prazoCancelamentoMinutos", 120,
+                "imagemTopoUrl", topo, "imagemLoginUrl", login), donoA)
+                .andExpect(status().isOk());
+        getJson("/api/public/barbearias/" + slugA, null)
+                .andExpect(jsonPath("$.imagemTopoUrl").value(topo))
+                .andExpect(jsonPath("$.imagemLoginUrl").value(login));
+
+        // Imagem de OUTRA barbearia ou link de fora: recusado
+        putJson("/api/painel/barbearia", Map.of("nome", "Barbearia B", "prazoCancelamentoMinutos", 120,
+                "imagemTopoUrl", topo), donoB)
+                .andExpect(status().isBadRequest());
+        putJson("/api/painel/barbearia", Map.of("nome", "Barbearia A", "prazoCancelamentoMinutos", 120,
+                "imagemLoginUrl", "https://site-qualquer.com/x.png"), donoA)
+                .andExpect(status().isBadRequest());
+
+        // Salvar sem as imagens volta para as padrão
+        putJson("/api/painel/barbearia", Map.of("nome", "Barbearia A", "prazoCancelamentoMinutos", 120), donoA)
+                .andExpect(status().isOk());
+        getJson("/api/public/barbearias/" + slugA, null)
+                .andExpect(jsonPath("$.imagemTopoUrl").doesNotExist());
+    }
+
+    @Test
+    void paletaDeCoresComecaClassicaEODonoTroca() throws Exception {
+        getJson("/api/public/barbearias/" + slugA, null).andExpect(jsonPath("$.paleta").value("CLASSICO"));
+
+        putJson("/api/painel/barbearia", Map.of("nome", "Barbearia A", "prazoCancelamentoMinutos", 120,
+                "paleta", "VERDE_GARRAFA"), donoA)
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.paleta").value("VERDE_GARRAFA"));
+        getJson("/api/public/barbearias/" + slugA, null).andExpect(jsonPath("$.paleta").value("VERDE_GARRAFA"));
+
+        // Salvar sem mandar a paleta mantém a escolhida
+        putJson("/api/painel/barbearia", Map.of("nome", "Barbearia A", "prazoCancelamentoMinutos", 120), donoA)
+                .andExpect(jsonPath("$.paleta").value("VERDE_GARRAFA"));
+
+        // Paleta que não existe: recusada
+        putJson("/api/painel/barbearia", Map.of("nome", "Barbearia A", "prazoCancelamentoMinutos", 120,
+                "paleta", "ROSA_CHOQUE"), donoA)
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
     void resumoContaSoADaBarbearia() throws Exception {
         criarServico(donoA, "Corte");
         criarServico(donoA, "Barba");
